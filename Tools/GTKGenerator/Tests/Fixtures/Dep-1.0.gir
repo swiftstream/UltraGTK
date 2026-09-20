@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<repository xmlns:c="http://www.gtk.org/introspection/c/1.0">
+  <namespace name="Dep" version="1.0">
+    <enumeration name="Code" c:type="DepCode"><member name="ok" value="0"/></enumeration>
+    <callback name="Callback" c:type="DepCallback"><return-value><type name="none"/></return-value></callback>
+  </namespace>
+</repository>

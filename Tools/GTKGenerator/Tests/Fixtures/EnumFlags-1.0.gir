@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<repository xmlns:c="http://www.gtk.org/introspection/c/1.0" xmlns:glib="http://www.gtk.org/introspection/glib/1.0">
+  <namespace name="Synthetic" version="1.0">
+    <enumeration name="Mode" c:type="SyntheticMode">
+      <member name="first" value="-2" c:identifier="SYNTHETIC_MODE_FIRST" glib:nick="first-nick" since="1.2"/>
+      <member name="second" value="7" c:identifier="SYNTHETIC_MODE_SECOND" glib:nick="second-nick"/>
+    </enumeration>
+    <bitfield name="Flags" c:type="SyntheticFlags">
+      <member name="none" value="0" c:identifier="SYNTHETIC_FLAGS_NONE" glib:nick="none-nick"/>
+      <member name="fast" value="1&lt;&lt;3" c:identifier="SYNTHETIC_FLAGS_FAST" glib:nick="fast-nick" deprecated="1" deprecated-version="1.5"/>
+    </bitfield>
+  </namespace>
+</repository>

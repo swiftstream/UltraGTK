@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<repository xmlns:c="http://www.gtk.org/introspection/c/1.0">
+  <namespace name="Alt" version="1.0">
+    <enumeration name="Code" c:type="AltCode"><member name="other" value="0"/></enumeration>
+  </namespace>
+</repository>

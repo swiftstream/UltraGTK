@@ -1,0 +1,5 @@
+module UltraCGTK [system] {
+    header "UltraGTK.h"
+    link "gtk-4"
+    export *
+}

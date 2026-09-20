@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "roots": [
+    { "typeName": "GObject.InitiallyUnowned", "typeOnly": true },
+    { "typeName": "GObject.Object", "typeOnly": true },
+    {
+      "typeName": "Gio.Application",
+      "members": [
+        { "kind": "method", "name": "quit" },
+        { "kind": "method", "name": "run" },
+        { "kind": "signal", "name": "activate" }
+      ]
+    },
+    { "typeName": "Gio.ApplicationFlags", "typeOnly": true },
+    {
+      "typeName": "Gtk.Application",
+      "members": [ { "kind": "constructor", "name": "new" } ]
+    },
+    {
+      "typeName": "Gtk.ApplicationWindow",
+      "members": [ { "kind": "constructor", "name": "new" } ]
+    },
+    {
+      "typeName": "Gtk.Box",
+      "members": [
+        { "kind": "constructor", "name": "new" },
+        { "kind": "method", "name": "append" },
+        { "kind": "method", "name": "get_spacing" },
+        { "kind": "method", "name": "set_spacing" }
+      ]
+    },
+    {
+      "typeName": "Gtk.Button",
+      "members": [
+        { "kind": "constructor", "name": "new_with_label" },
+        { "kind": "signal", "name": "clicked" }
+      ]
+    },
+    {
+      "typeName": "Gtk.Editable",
+      "members": [
+        { "kind": "method", "name": "get_text" },
+        { "kind": "method", "name": "set_text" }
+      ]
+    },
+    {
+      "typeName": "Gtk.Entry",
+      "members": [ { "kind": "constructor", "name": "new" } ]
+    },
+    {
+      "typeName": "Gtk.Label",
+      "members": [
+        { "kind": "constructor", "name": "new" },
+        { "kind": "method", "name": "set_text" }
+      ]
+    },
+    { "typeName": "Gtk.Orientation", "typeOnly": true },
+    { "typeName": "Gtk.Align", "typeOnly": true },
+    {
+      "typeName": "Gtk.ScrolledWindow",
+      "members": [
+        { "kind": "constructor", "name": "new" },
+        { "kind": "method", "name": "set_child" },
+        { "kind": "method", "name": "set_min_content_height" },
+        { "kind": "method", "name": "set_policy" }
+      ]
+    },
+    { "typeName": "Gtk.PolicyType", "typeOnly": true },
+    {
+      "typeName": "Gtk.Widget",
+      "members": [
+        { "kind": "method", "name": "get_halign" },
+        { "kind": "method", "name": "get_height" },
+        { "kind": "method", "name": "get_margin_bottom" },
+        { "kind": "method", "name": "get_margin_end" },
+        { "kind": "method", "name": "get_margin_start" },
+        { "kind": "method", "name": "get_margin_top" },
+        { "kind": "method", "name": "get_width" },
+        { "kind": "method", "name": "grab_focus" },
+        { "kind": "method", "name": "has_focus" },
+        { "kind": "method", "name": "set_halign" },
+        { "kind": "method", "name": "set_margin_bottom" },
+        { "kind": "method", "name": "set_margin_end" },
+        { "kind": "method", "name": "set_margin_start" },
+        { "kind": "method", "name": "set_margin_top" },
+        { "kind": "method", "name": "get_valign" },
+        { "kind": "method", "name": "set_valign" }
+      ]
+    },
+    {
+      "typeName": "Gtk.Window",
+      "members": [
+        { "kind": "method", "name": "get_title" },
+        { "kind": "method", "name": "present" },
+        { "kind": "method", "name": "set_child" },
+        { "kind": "method", "name": "set_default_size" },
+        { "kind": "method", "name": "set_title" }
+      ]
+    }
+  ]
+}

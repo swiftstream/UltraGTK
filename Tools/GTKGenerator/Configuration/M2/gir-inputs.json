@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "inputs": [
+    {
+      "logicalID": "GLib-2.0",
+      "namespace": "GLib",
+      "version": "2.0",
+      "rawSHA256": "e5d3b01430bc08b4bc762c552699c3491cd08cbd82adee6b880b8d3508636f2d",
+      "sourcePackage": "gir1.2-glib-2.0-dev",
+      "sourcePackageVersion": "2.80.0-6ubuntu3.8"
+    },
+    {
+      "logicalID": "GObject-2.0",
+      "namespace": "GObject",
+      "version": "2.0",
+      "rawSHA256": "8807430926020aa17e055e322959773cf15dc9b9be3026a42b229719796f9608",
+      "sourcePackage": "gir1.2-glib-2.0-dev",
+      "sourcePackageVersion": "2.80.0-6ubuntu3.8"
+    },
+    {
+      "logicalID": "Gio-2.0",
+      "namespace": "Gio",
+      "version": "2.0",
+      "rawSHA256": "52a1f58bde5b17afc16a6cb7564201a890a15156170c803e1ed08a16d72c1675",
+      "sourcePackage": "gir1.2-glib-2.0-dev",
+      "sourcePackageVersion": "2.80.0-6ubuntu3.8"
+    },
+    {
+      "logicalID": "Gtk-4.0",
+      "namespace": "Gtk",
+      "version": "4.0",
+      "rawSHA256": "0f70cca5179a55bec0805024a6d088a152b8758917926ea2a832b3ceb41ad26d",
+      "sourcePackage": "libgtk-4-dev",
+      "sourcePackageVersion": "4.14.5+ds-0ubuntu0.10"
+    }
+  ]
+}

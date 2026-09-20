@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "constructors": [
+    {
+      "subjectID": "Gtk.Application.constructor:new",
+      "cIdentifier": "gtk_application_new",
+      "resultType": "Gtk.Application",
+      "resultCType": "GtkApplication*",
+      "girTransfer": "full",
+      "floatingInitial": false,
+      "ownershipCategory": "transferFullAlreadyOwnedNonFloating",
+      "adoptionAction": "adoptExactlyOneOwnedNativeRef",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-full; the Wayland runtime canary observed a non-floating result before wrapper adoption, so one owned native reference is adopted without an unconditional sink."
+    },
+    {
+      "subjectID": "Gtk.ApplicationWindow.constructor:new",
+      "cIdentifier": "gtk_application_window_new",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": false,
+      "ownershipCategory": "transferNoneNonFloatingBorrowed",
+      "adoptionAction": "gObjectRefExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed a non-floating GtkWidget result because the application relationship already owns the native object, so a wrapper needing independent ownership must take exactly one reference."
+    },
+    {
+      "subjectID": "Gtk.Box.constructor:new",
+      "cIdentifier": "gtk_box_new",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": true,
+      "ownershipCategory": "transferNoneActuallyFloating",
+      "adoptionAction": "gObjectRefSinkExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed an initially floating GtkWidget result, so adoption sinks exactly once."
+    },
+    {
+      "subjectID": "Gtk.Button.constructor:new_with_label",
+      "cIdentifier": "gtk_button_new_with_label",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": true,
+      "ownershipCategory": "transferNoneActuallyFloating",
+      "adoptionAction": "gObjectRefSinkExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed an initially floating GtkWidget result, so adoption sinks exactly once."
+    },
+    {
+      "subjectID": "Gtk.Entry.constructor:new",
+      "cIdentifier": "gtk_entry_new",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": true,
+      "ownershipCategory": "transferNoneActuallyFloating",
+      "adoptionAction": "gObjectRefSinkExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed an initially floating GtkWidget result, so adoption sinks exactly once."
+    },
+    {
+      "subjectID": "Gtk.Label.constructor:new",
+      "cIdentifier": "gtk_label_new",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": true,
+      "ownershipCategory": "transferNoneActuallyFloating",
+      "adoptionAction": "gObjectRefSinkExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed an initially floating GtkWidget result, so adoption sinks exactly once."
+    },
+    {
+      "subjectID": "Gtk.ScrolledWindow.constructor:new",
+      "cIdentifier": "gtk_scrolled_window_new",
+      "resultType": "Gtk.Widget",
+      "resultCType": "GtkWidget*",
+      "girTransfer": "none",
+      "floatingInitial": true,
+      "ownershipCategory": "transferNoneActuallyFloating",
+      "adoptionAction": "gObjectRefSinkExactlyOnce",
+      "runtimeDecisionRequired": false,
+      "rationale": "Pinned Noble GIR says transfer-none; the real Wayland runtime observed an initially floating GtkWidget result, so adoption sinks exactly once."
+    }
+  ]
+}

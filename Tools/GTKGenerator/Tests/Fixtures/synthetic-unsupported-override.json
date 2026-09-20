@@ -1,0 +1,1 @@
+{"rules":[{"id":"ack-synthetic-unsupported","target":"Gtk.Button.method:unsupported","kind":"acknowledgeUnavailable","rationale":"The fixture explicitly models a selected unavailable member."}]}

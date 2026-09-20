@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<repository xmlns:c="http://www.gtk.org/introspection/c/1.0">
+  <include name="Dep" version="1.0"/>
+  <namespace name="Gtk" version="4.0">
+    <function name="get-major-version" c:identifier="gtk_get_major_version"><return-value><type name="guint"/></return-value></function>
+    <interface name="Clickable" c:type="GtkClickable"/>
+    <class name="Widget" c:type="GtkWidget" abstract="1">
+      <method name="show" c:identifier="gtk_widget_show"><return-value transfer-ownership="none"><type name="none" c:type="void"/></return-value><doc>Documentation is non-binding metadata.</doc><source-position filename="widget.c" line="10"/></method>
+    </class>
+    <class name="Button" c:type="GtkButton" parent="Gtk.Widget">
+      <implements name="Gtk.Clickable"/>
+      <constructor name="new" c:identifier="gtk_button_new"><return-value transfer-ownership="full"><type name="Gtk.Button" c:type="GtkButton*"/></return-value></constructor>
+      <method name="set-label" c:identifier="gtk_button_set_label">
+        <parameters><parameter name="label" nullable="1" allow-none="1" transfer-ownership="none"><type name="utf8" c:type="const gchar*"/></parameter></parameters>
+        <return-value transfer-ownership="none"><type name="none" c:type="void"/></return-value>
+      </method>
+      <property name="label"><type name="utf8"/></property>
+      <signal name="clicked"><return-value><type name="none"/></return-value><parameters><parameter name="handler"><type name="Gtk.Handler"/></parameter></parameters></signal>
+      <method name="unsupported" introspectable="0"><return-value><type name="none"/></return-value></method>
+      <method name="unknown-attribute" semantic-mystery="retained-as-unsupported"><return-value><type name="none"/></return-value></method>
+      <method name="unsupported-shape"><parameters><parameter name="items"><array c:type="GList*"><type name="utf8"/></array></parameter></parameters><return-value><array c:type="GArray*"><type name="utf8"/></array></return-value></method>
+      <method name="unselected-unsupported" semantic-mystery="unselected-does-not-block"><return-value><type name="none"/></return-value></method>
+    </class>
+    <enumeration name="State" c:type="GtkState"><member name="ready" value="0"/></enumeration>
+    <bitfield name="Flags" c:type="GtkFlags"><member name="active" value="1"/></bitfield>
+    <callback name="Handler" c:type="GtkHandler">
+      <parameters>
+        <parameter name="callback" closure="1" destroy="2" scope="notified"><type name="GCallback"/></parameter>
+        <parameter name="user-data"><type name="gpointer"/></parameter>
+        <parameter name="destroy"><type name="GDestroyNotify"/></parameter>
+      </parameters>
+      <return-value><type name="none" c:type="void"/></return-value>
+    </callback>
+  </namespace>
+</repository>
