@@ -1,12 +1,304 @@
 #include "UltraGTKBridge.h"
+#include <math.h>
 
 GtkWidget *ultra_gtk_widget_new_box(void) { return gtk_box_new(GTK_ORIENTATION_VERTICAL, 0); }
+GtkWidget *ultra_gtk_constraint_view_new(void) {
+    GtkWidget *widget = gtk_fixed_new();
+    if (widget == NULL) {
+        return NULL;
+    }
+
+    GtkLayoutManager *layout = gtk_constraint_layout_new();
+    if (layout == NULL) {
+        g_object_unref(widget);
+        return NULL;
+    }
+
+    gtk_widget_set_layout_manager(widget, layout);
+    return widget;
+}
 GtkWidget *ultra_gtk_widget_ref_sink(GtkWidget *widget) { return GTK_WIDGET(g_object_ref_sink(widget)); }
 GtkWidget *ultra_gtk_widget_ref(GtkWidget *widget) { return GTK_WIDGET(g_object_ref(widget)); }
 void ultra_gtk_widget_unref(GtkWidget *widget) { g_object_unref(widget); }
+gboolean ultra_gtk_is_constraint_view(GtkWidget *widget) {
+    return widget != NULL && GTK_IS_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(widget));
+}
 void ultra_gtk_object_weak_ref(GObject *object, UltraGTKWeakNotify notify, gpointer data) { g_object_weak_ref(object, notify, data); }
 void ultra_gtk_box_append(GtkWidget *box, GtkWidget *child) { gtk_box_append(GTK_BOX(box), child); }
 void ultra_gtk_box_remove(GtkWidget *box, GtkWidget *child) { gtk_box_remove(GTK_BOX(box), child); }
+gboolean ultra_gtk_constraint_view_add_child(GtkWidget *parent, GtkWidget *child) {
+    if (!ultra_gtk_is_constraint_view(parent) || child == NULL || !GTK_IS_WIDGET(child) || parent == child) {
+        return FALSE;
+    }
+    if (gtk_widget_get_parent(child) != NULL) {
+        return FALSE;
+    }
+
+    gtk_widget_set_parent(child, parent);
+    return gtk_widget_get_parent(child) == parent;
+}
+
+gboolean ultra_gtk_constraint_view_remove_child(GtkWidget *parent, GtkWidget *child) {
+    if (!ultra_gtk_is_constraint_view(parent) || child == NULL || !GTK_IS_WIDGET(child)) {
+        return FALSE;
+    }
+    if (gtk_widget_get_parent(child) != parent) {
+        return FALSE;
+    }
+
+    gtk_widget_unparent(child);
+    return gtk_widget_get_parent(child) == NULL;
+}
+
+static gboolean ultra_gtk_constraint_view_contains(GtkWidget *parent, GtkWidget *widget) {
+    return ultra_gtk_is_constraint_view(parent) && widget != NULL && GTK_IS_WIDGET(widget) &&
+        (widget == parent || gtk_widget_get_parent(widget) == parent);
+}
+
+gboolean ultra_gtk_constraint_project_attribute(
+    GtkWidget *widget,
+    int attribute,
+    int *native_attribute,
+    double *offset
+) {
+    if (widget == NULL || !GTK_IS_WIDGET(widget) || native_attribute == NULL || offset == NULL) {
+        return FALSE;
+    }
+
+    *offset = 0.0;
+    switch (attribute) {
+        case 0:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_NONE;
+            return TRUE;
+        case 1:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_LEFT;
+            return TRUE;
+        case 2:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_RIGHT;
+            return TRUE;
+        case 3:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_TOP;
+            return TRUE;
+        case 4:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_BOTTOM;
+            return TRUE;
+        case 5:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_START;
+            return TRUE;
+        case 6:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_END;
+            return TRUE;
+        case 7:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_WIDTH;
+            return TRUE;
+        case 8:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_HEIGHT;
+            return TRUE;
+        case 9:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_CENTER_X;
+            return TRUE;
+        case 10:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_CENTER_Y;
+            return TRUE;
+        case 11:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_TOP;
+            *offset = (double)gtk_widget_get_margin_top(widget);
+            return TRUE;
+        case 12:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_BOTTOM;
+            *offset = -(double)gtk_widget_get_margin_bottom(widget);
+            return TRUE;
+        case 13:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_START;
+            *offset = (double)gtk_widget_get_margin_start(widget);
+            return TRUE;
+        case 14:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_END;
+            *offset = -(double)gtk_widget_get_margin_end(widget);
+            return TRUE;
+        case 15: {
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_LEFT;
+            const gboolean rtl = gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL;
+            *offset = (double)(rtl ? gtk_widget_get_margin_end(widget) : gtk_widget_get_margin_start(widget));
+            return TRUE;
+        }
+        case 16: {
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_RIGHT;
+            const gboolean rtl = gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL;
+            *offset = -(double)(rtl ? gtk_widget_get_margin_start(widget) : gtk_widget_get_margin_end(widget));
+            return TRUE;
+        }
+        case 17: {
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_CENTER_X;
+            const gboolean rtl = gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL;
+            const double left = (double)(rtl ? gtk_widget_get_margin_end(widget) : gtk_widget_get_margin_start(widget));
+            const double right = (double)(rtl ? gtk_widget_get_margin_start(widget) : gtk_widget_get_margin_end(widget));
+            *offset = (left - right) / 2.0;
+            return TRUE;
+        }
+        case 18:
+            *native_attribute = GTK_CONSTRAINT_ATTRIBUTE_CENTER_Y;
+            *offset = ((double)gtk_widget_get_margin_top(widget) - (double)gtk_widget_get_margin_bottom(widget)) / 2.0;
+            return TRUE;
+        default:
+            return FALSE;
+    }
+}
+
+GtkConstraint *ultra_gtk_constraint_create(
+    GtkWidget *parent,
+    GtkWidget *target,
+    int target_attribute,
+    int relation,
+    GtkWidget *source,
+    int source_attribute,
+    double multiplier,
+    double constant,
+    int strength
+) {
+    if (!ultra_gtk_is_constraint_view(parent) || !isfinite(multiplier) || !isfinite(constant) || strength <= 0) {
+        return NULL;
+    }
+    if ((target != NULL && !ultra_gtk_constraint_view_contains(parent, target)) ||
+        (source != NULL && !ultra_gtk_constraint_view_contains(parent, source))) {
+        return NULL;
+    }
+    if (target_attribute <= GTK_CONSTRAINT_ATTRIBUTE_NONE || target_attribute > GTK_CONSTRAINT_ATTRIBUTE_CENTER_Y ||
+        relation < GTK_CONSTRAINT_RELATION_LE || relation > GTK_CONSTRAINT_RELATION_GE) {
+        return NULL;
+    }
+    if (source == NULL && source_attribute != GTK_CONSTRAINT_ATTRIBUTE_NONE) {
+        return NULL;
+    }
+    if (source != NULL && source_attribute <= GTK_CONSTRAINT_ATTRIBUTE_NONE) {
+        return NULL;
+    }
+
+    GtkLayoutManager *layout_manager = gtk_widget_get_layout_manager(parent);
+    GtkConstraint *constraint;
+    if (source == NULL) {
+        constraint = gtk_constraint_new_constant(
+            target,
+            (GtkConstraintAttribute)target_attribute,
+            (GtkConstraintRelation)relation,
+            constant,
+            strength
+        );
+    } else {
+        constraint = gtk_constraint_new(
+            target,
+            (GtkConstraintAttribute)target_attribute,
+            (GtkConstraintRelation)relation,
+            source,
+            (GtkConstraintAttribute)source_attribute,
+            multiplier,
+            constant,
+            strength
+        );
+    }
+    if (constraint == NULL) {
+        return NULL;
+    }
+
+    g_object_ref(constraint);
+    gtk_constraint_layout_add_constraint(GTK_CONSTRAINT_LAYOUT(layout_manager), constraint);
+    return constraint;
+}
+
+gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint) {
+    if (!ultra_gtk_is_constraint_view(parent) || constraint == NULL) {
+        return FALSE;
+    }
+
+    GtkConstraintLayout *layout = GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent));
+    if (gtk_constraint_is_attached(constraint)) {
+        gtk_constraint_layout_remove_constraint(layout, constraint);
+        g_object_unref(constraint);
+        return TRUE;
+    }
+
+    GListModel *model = gtk_constraint_layout_observe_constraints(layout);
+    GPtrArray *constraints = g_ptr_array_new();
+    gboolean found = FALSE;
+    const guint count = g_list_model_get_n_items(model);
+    for (guint index = 0; index < count; index++) {
+        GtkConstraint *item = GTK_CONSTRAINT(g_list_model_get_item(model, index));
+        if (item == NULL) {
+            continue;
+        }
+        found = found || item == constraint;
+        g_ptr_array_add(constraints, item);
+    }
+    g_object_unref(model);
+
+    if (!found) {
+        for (guint index = 0; index < constraints->len; index++) {
+            g_object_unref(g_ptr_array_index(constraints, index));
+        }
+        g_ptr_array_free(constraints, TRUE);
+        return FALSE;
+    }
+
+    gtk_constraint_layout_remove_all_constraints(layout);
+    for (guint index = 0; index < constraints->len; index++) {
+        GtkConstraint *item = GTK_CONSTRAINT(g_ptr_array_index(constraints, index));
+        if (item == constraint) {
+            g_object_unref(item);
+        } else {
+            gtk_constraint_layout_add_constraint(layout, item);
+        }
+    }
+    g_ptr_array_free(constraints, TRUE);
+    g_object_unref(constraint);
+    return TRUE;
+}
+
+void ultra_gtk_constraint_release(GtkConstraint *constraint) {
+    if (constraint != NULL) {
+        g_object_unref(constraint);
+    }
+}
+
+int ultra_gtk_constraint_count(GtkWidget *parent) {
+    if (!ultra_gtk_is_constraint_view(parent)) {
+        return 0;
+    }
+
+    GListModel *constraints = gtk_constraint_layout_observe_constraints(
+        GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent))
+    );
+    const guint count = g_list_model_get_n_items(constraints);
+    g_object_unref(constraints);
+    return (int)count;
+}
+
+int ultra_gtk_constraint_get_target_attribute(GtkConstraint *constraint) {
+    return constraint == NULL ? -1 : (int)gtk_constraint_get_target_attribute(constraint);
+}
+
+int ultra_gtk_constraint_get_source_attribute(GtkConstraint *constraint) {
+    return constraint == NULL ? -1 : (int)gtk_constraint_get_source_attribute(constraint);
+}
+
+int ultra_gtk_constraint_get_relation(GtkConstraint *constraint) {
+    return constraint == NULL ? 0 : (int)gtk_constraint_get_relation(constraint);
+}
+
+double ultra_gtk_constraint_get_multiplier(GtkConstraint *constraint) {
+    return constraint == NULL ? 0.0 : gtk_constraint_get_multiplier(constraint);
+}
+
+double ultra_gtk_constraint_get_constant(GtkConstraint *constraint) {
+    return constraint == NULL ? 0.0 : gtk_constraint_get_constant(constraint);
+}
+
+int ultra_gtk_constraint_get_strength(GtkConstraint *constraint) {
+    return constraint == NULL ? 0 : gtk_constraint_get_strength(constraint);
+}
+
+gboolean ultra_gtk_constraint_is_attached(GtkConstraint *constraint) {
+    return constraint != NULL && gtk_constraint_is_attached(constraint);
+}
 GtkWidget *ultra_gtk_button_new(const char *label) { return GTK_WIDGET(gtk_button_new_with_label(label)); }
 const char *ultra_gtk_button_get_label(GtkWidget *button) { return gtk_button_get_label(GTK_BUTTON(button)); }
 void ultra_gtk_button_set_label(GtkWidget *button, const char *label) { gtk_button_set_label(GTK_BUTTON(button), label); }

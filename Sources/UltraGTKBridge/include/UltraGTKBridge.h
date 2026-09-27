@@ -24,12 +24,38 @@ gboolean ultra_gtk_is_box(gpointer object);
 gboolean ultra_gtk_is_window(gpointer object);
 GObject *ultra_gtk_plain_object_new(void);
 GtkWidget *ultra_gtk_widget_new_box(void);
+GtkWidget *ultra_gtk_constraint_view_new(void);
 GtkWidget *ultra_gtk_widget_ref_sink(GtkWidget *widget);
 GtkWidget *ultra_gtk_widget_ref(GtkWidget *widget);
 void ultra_gtk_widget_unref(GtkWidget *widget);
+gboolean ultra_gtk_is_constraint_view(GtkWidget *widget);
 void ultra_gtk_object_weak_ref(GObject *object, UltraGTKWeakNotify notify, gpointer data);
 void ultra_gtk_box_append(GtkWidget *box, GtkWidget *child);
 void ultra_gtk_box_remove(GtkWidget *box, GtkWidget *child);
+gboolean ultra_gtk_constraint_view_add_child(GtkWidget *parent, GtkWidget *child);
+gboolean ultra_gtk_constraint_view_remove_child(GtkWidget *parent, GtkWidget *child);
+gboolean ultra_gtk_constraint_project_attribute(GtkWidget *widget, int attribute, int *native_attribute, double *offset);
+GtkConstraint *ultra_gtk_constraint_create(
+    GtkWidget *parent,
+    GtkWidget *target,
+    int target_attribute,
+    int relation,
+    GtkWidget *source,
+    int source_attribute,
+    double multiplier,
+    double constant,
+    int strength
+);
+gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint);
+void ultra_gtk_constraint_release(GtkConstraint *constraint);
+int ultra_gtk_constraint_count(GtkWidget *parent);
+int ultra_gtk_constraint_get_target_attribute(GtkConstraint *constraint);
+int ultra_gtk_constraint_get_source_attribute(GtkConstraint *constraint);
+int ultra_gtk_constraint_get_relation(GtkConstraint *constraint);
+double ultra_gtk_constraint_get_multiplier(GtkConstraint *constraint);
+double ultra_gtk_constraint_get_constant(GtkConstraint *constraint);
+int ultra_gtk_constraint_get_strength(GtkConstraint *constraint);
+gboolean ultra_gtk_constraint_is_attached(GtkConstraint *constraint);
 GtkWidget *ultra_gtk_button_new(const char *label);
 const char *ultra_gtk_button_get_label(GtkWidget *button);
 void ultra_gtk_button_set_label(GtkWidget *button, const char *label);
