@@ -32,12 +32,12 @@ This constraint/free-view milestone is locally committed but is not yet publishe
 
 `3.0.0-alpha.5` remains the currently published/tagged UltraGTK dependency boundary.
 
-The local constraint milestone must complete fresh Swift 6.3.3 / Swift 6.4 GTK4 validation, focused UIKitUltra compatibility validation, an independent whole-milestone audit, and the explicit release/tag/push gates before any newer published dependency can be claimed.
+The local constraint milestone has completed fresh Swift 6.3.3 / Swift 6.4 GTK4 validation and focused UIKitUltra compatibility validation on Ubuntu ARM64. It still requires an independent whole-milestone audit and the explicit release/tag/push gates before any newer published dependency can be claimed.
 
 No broad GTK support claim follows from the current local source.
 
 ## Validation boundary
 
-The release-candidate validation requires exact Swift 6.3.3 and Swift 6.4 validation on Linux with GTK4, together with focused cross-package UIKitUltra compatibility evidence for the exact candidate bytes. Passing prior experiments does not by itself establish publication readiness for the current local milestone.
+The release-candidate validation completed on Ubuntu 24.04 ARM64 with GTK4 4.14.5: the full UltraGTK suite passed under Swift 6.3.3 and Swift 6.4.0, and the focused cross-package UIKitUltra GTK materializer suite passed against the exact local UltraGTK source under both toolchains. This evidence establishes validation readiness only; publication still depends on the independent audit and explicit release gates.
 
 Commit, tag, remote, push, and publication actions are governed by the project's explicit release process; these source bytes do not by themselves authorize or certify a release.

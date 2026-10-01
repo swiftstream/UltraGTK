@@ -12,8 +12,8 @@
 
 - [x] Commit `GTKConstraint` and `GTKFreeView` as the native GTK / `GtkConstraintLayout` foundation.
 - [x] Preserve dependency direction: UIKitUltra/Ultra consumes UltraGTK; UltraGTK does not depend on UIKitUltra/Ultra.
-- [ ] Revalidate the complete UltraGTK milestone on exact Swift 6.3.3 and Swift 6.4 with GTK4.
-- [ ] Revalidate focused UIKitUltra compatibility against this exact local UltraGTK milestone.
+- [x] Revalidate the complete UltraGTK milestone on exact Swift 6.3.3 and Swift 6.4 with GTK4 on Ubuntu ARM64.
+- [x] Revalidate focused UIKitUltra compatibility against this exact local UltraGTK milestone on Swift 6.3.3 and Swift 6.4.
 - [ ] Complete a fresh independent whole-milestone audit.
 - [ ] Pass the explicit release/tag gate before publication.
 
