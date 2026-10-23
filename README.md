@@ -1,6 +1,6 @@
-# UltraGTK — GTK-native foundation candidate
+# UltraGTK — GTK-native foundation
 
-**Validation provenance:** this package is a pre-publication GTK-native foundation. Production support is determined by the project's explicit validation, audit, release, and publication process, not by source bytes alone.
+**Validation provenance:** UltraGTK is a native GTK4/GObject foundation package. Production support is determined by explicit validation, independent audit, release, and publication gates rather than source bytes alone.
 
 The native-first topology is:
 
@@ -9,35 +9,53 @@ GTK4 / GObject
     ↑
 UltraGTK
     ↑
-UIKitUltra / Ultra
+Ultra
     ↑
 application
 ```
 
-`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not contain the old `GTKPrimitiveAdapter*` / `_GTKMaterializableView` object model, a backend-neutral peer SPI, consumer registration, representable wrappers as the ordinary path, or a shadow render tree. `GTKView`, `GTKButton`, `GTKLabel`, `GTKBox`, and `GTKWindow` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`.
+`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKBox`, and `GTKWindow` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`.
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
-## Current local constraint foundation
+## Native layout foundation
 
-The current local `main` source also contains `GTKConstraint` and `GTKFreeView`.
+`GTKConstraint` and `GTKFreeView` provide the native GTK / `GtkConstraintLayout` foundation used by Ultra.
 
 - `GTKFreeView` owns native free/content children and constraint lifetime.
-- `GTKConstraint` materializes constraint relationships against the native GTK object graph through the GTK4 `GtkConstraintLayout` foundation.
-- This remains UltraGTK-owned native infrastructure; UIKitUltra/Ultra sits above UltraGTK and UltraGTK does not gain a reverse dependency.
+- `GTKConstraint` materializes relationships against the native GTK object graph.
+- UltraGTK remains the native owner; Ultra sits above it and UltraGTK has no reverse dependency on Ultra.
 
-This constraint/free-view milestone is locally committed but is not yet published.
+## GTKBox lifecycle observation
 
-## Published dependency boundary
+The current P05 release candidate adds subclass lifecycle observation for successful `GTKBox` child mutations while preserving GTKBox as the sole native hierarchy and retention owner.
 
-`3.0.0-alpha.5` remains the currently published/tagged UltraGTK dependency boundary.
+- public `append(_:)` / `remove(_:)` remain non-open mutation APIs;
+- `_didAppendChild(_:)` runs only after a successful retained/native append;
+- `_didRemoveChild(_:)` runs only after a successful retained/native remove;
+- duplicate/native-alias/invalid-parent append attempts do not publish false success callbacks;
+- remove remains exact-wrapper-owned;
+- no callback registry, shadow hierarchy, bridge ABI change, or ownership transfer is introduced.
 
-The local constraint milestone has completed fresh Swift 6.3.3 / Swift 6.4 GTK4 validation and focused UIKitUltra compatibility validation on Ubuntu ARM64. It still requires an independent whole-milestone audit and the explicit release/tag/push gates before any newer published dependency can be claimed.
+These hooks are intentionally narrow infrastructure for higher-level consumers such as Ultra's `UStackView`.
 
-No broad GTK support claim follows from the current local source.
+## Release identity
+
+At the start of this P05 publication preparation, the authoritative published boundary was annotated tag `3.0.0-alpha.6` at commit `c84da5090baef46c4e95ac9dd81bb985aeed077e`.
+
+This source snapshot is prepared for the intended next prerelease `3.0.0-alpha.7`. Source text alone does **not** assert that the tag has been created or pushed; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-The release-candidate validation completed on Ubuntu 24.04 ARM64 with GTK4 4.14.5: the full UltraGTK suite passed under Swift 6.3.3 and Swift 6.4.0, and the focused cross-package UIKitUltra GTK materializer suite passed against the exact local UltraGTK source under both toolchains. This evidence establishes validation readiness only; publication still depends on the independent audit and explicit release gates.
+For the P05 GTKBox lifecycle candidate:
 
-Commit, tag, remote, push, and publication actions are governed by the project's explicit release process; these source bytes do not by themselves authorize or certify a release.
+- Swift 6.3.3 build PASS; focused 5/5; full 62/62.
+- Swift 6.4.0 build PASS; focused 5/5; full 62/62.
+- candidate-attributable warnings: zero.
+- real logged-in Ubuntu Wayland validation: PASS on both toolchains.
+- disposable downstream Ultra/GTK compatibility proof: PASS on both toolchains.
+- final independent implementation audit: CLEAN, 100/100 required checks plus 7/7 additional checks.
+
+No broad GTK support claim follows from this milestone alone.
+
+Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
