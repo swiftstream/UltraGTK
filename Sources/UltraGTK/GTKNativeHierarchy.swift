@@ -165,14 +165,32 @@ open class GTKBox: GTKView {
     }
 
     public func append(_ child: GTKView) {
-        ultra_gtk_box_append(widgetPointer, child.widgetPointer)
+        let childWidget = child.widgetPointer
+        guard childWidget != widgetPointer else { return }
+        guard !retainedChildren.contains(where: { $0 === child }) else { return }
+        guard !retainedChildren.contains(where: { $0.widgetPointer == childWidget }) else { return }
+        guard gtk_widget_get_parent(childWidget) == nil else { return }
+
+        ultra_gtk_box_append(widgetPointer, childWidget)
+        guard gtk_widget_get_parent(childWidget) == widgetPointer else { return }
         retainedChildren.append(child)
+        _didAppendChild(child)
     }
 
     public func remove(_ child: GTKView) {
-        ultra_gtk_box_remove(widgetPointer, child.widgetPointer)
+        guard retainedChildren.contains(where: { $0 === child }) else { return }
+        let childWidget = child.widgetPointer
+        guard gtk_widget_get_parent(childWidget) == widgetPointer else { return }
+
+        ultra_gtk_box_remove(widgetPointer, childWidget)
+        guard gtk_widget_get_parent(childWidget) != widgetPointer else { return }
         retainedChildren.removeAll { $0 === child }
+        _didRemoveChild(child)
     }
+
+    open func _didAppendChild(_ child: GTKView) {}
+
+    open func _didRemoveChild(_ child: GTKView) {}
 
     public var children: [GTKView] { retainedChildren }
 }
