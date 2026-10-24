@@ -64,6 +64,15 @@ ultra_gtk_signal_connect_clicked(
     UltraGTKSignalDiagnostics *diagnostics
 );
 
+UltraGTKSignalConnectionState *
+ultra_gtk_signal_connect_changed(
+    GtkEditable *editable,
+    UltraGTKSignalSemanticCallback callback,
+    gpointer context,
+    UltraGTKSignalContextDestroy context_destroy,
+    UltraGTKSignalDiagnostics *diagnostics
+);
+
 void ultra_gtk_signal_disconnect_now(
     UltraGTKSignalConnectionState *state
 );

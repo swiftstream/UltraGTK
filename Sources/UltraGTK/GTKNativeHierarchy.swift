@@ -123,6 +123,57 @@ open class GTKLabel: GTKView {
     }
 }
 
+func _gtkEntryTextIsRepresentable(_ value: String) -> Bool {
+    !value.utf8.contains(0)
+}
+
+@MainActor
+open class GTKEntry: GTKView {
+    public override init() {
+        guard let raw = gtk_entry_new() else { fatalError("GTK entry construction returned nil") }
+        super.init(validatedNativeObject: UnsafeMutableRawPointer(raw), adoption: .gObjectRefSinkExactlyOnce)
+    }
+
+    public init?(
+        adoptingOwnedNativeEntry nativeObject: OpaquePointer
+    ) {
+        let raw = UnsafeMutableRawPointer(nativeObject)
+        guard ultra_gtk_is_entry(raw) != 0 else { return nil }
+        super.init(validatedNativeObject: raw, adoption: .adoptExactlyOneOwnedNativeRef)
+    }
+
+    public init?(
+        retainingBorrowedNativeEntry nativeObject: OpaquePointer
+    ) {
+        let raw = UnsafeMutableRawPointer(nativeObject)
+        guard ultra_gtk_is_entry(raw) != 0 else { return nil }
+        super.init(validatedNativeObject: raw, adoption: .gObjectRefExactlyOnce)
+    }
+
+    public init?(
+        sinkingFloatingNativeEntry nativeObject: OpaquePointer
+    ) {
+        let raw = UnsafeMutableRawPointer(nativeObject)
+        guard ultra_gtk_is_entry(raw) != 0 else { return nil }
+        super.init(validatedNativeObject: raw, adoption: .gObjectRefSinkExactlyOnce)
+    }
+
+    public var text: String {
+        get {
+            String(cString: gtk_editable_get_text(ultra_gtk_cast_editable(widgetPointer)))
+        }
+        set {
+            precondition(
+                _gtkEntryTextIsRepresentable(newValue),
+                "GTKEntry text must not contain U+0000"
+            )
+            newValue.withCString {
+                gtk_editable_set_text(ultra_gtk_cast_editable(widgetPointer), $0)
+            }
+        }
+    }
+}
+
 public enum GTKBoxOrientation: Sendable { case horizontal, vertical }
 
 @MainActor

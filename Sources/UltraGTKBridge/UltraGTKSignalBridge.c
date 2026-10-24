@@ -259,6 +259,15 @@ ultra_gtk_signal_clicked_thunk(
     ultra_gtk_signal_invoke(user_data);
 }
 
+static void
+ultra_gtk_signal_changed_thunk(
+    GtkEditable *editable,
+    gpointer user_data
+) {
+    (void)editable;
+    ultra_gtk_signal_invoke(user_data);
+}
+
 static UltraGTKSignalConnectionState *
 ultra_gtk_signal_connect_common(
     gpointer emitter,
@@ -442,6 +451,25 @@ ultra_gtk_signal_connect_clicked(
         button,
         "clicked",
         G_CALLBACK(ultra_gtk_signal_clicked_thunk),
+        callback,
+        context,
+        context_destroy,
+        diagnostics
+    );
+}
+
+UltraGTKSignalConnectionState *
+ultra_gtk_signal_connect_changed(
+    GtkEditable *editable,
+    UltraGTKSignalSemanticCallback callback,
+    gpointer context,
+    UltraGTKSignalContextDestroy context_destroy,
+    UltraGTKSignalDiagnostics *diagnostics
+) {
+    return ultra_gtk_signal_connect_common(
+        editable,
+        "changed",
+        G_CALLBACK(ultra_gtk_signal_changed_thunk),
         callback,
         context,
         context_destroy,

@@ -101,6 +101,23 @@ private final class GTKSignalRejectThenAccept: @unchecked Sendable {
     }
 }
 
+private final class GTKSignalTextCapture: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String] = []
+
+    var values: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+
+    func append(_ value: String) {
+        lock.lock()
+        storage.append(value)
+        lock.unlock()
+    }
+}
+
 final class GTKSignalConnectionTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -116,6 +133,11 @@ final class GTKSignalConnectionTests: XCTestCase {
     @MainActor
     private func button() -> GTKButton {
         GTKButton("signal-test")
+    }
+
+    @MainActor
+    private func entry() -> GTKEntry {
+        GTKEntry()
     }
 
     @MainActor
@@ -137,6 +159,23 @@ final class GTKSignalConnectionTests: XCTestCase {
     ) -> GTKSignalConnection? {
         GTKSignalConnection._connectClickedForTesting(
             button: button,
+            runtime: runtime,
+            callback: callback,
+            submitter: submitter,
+            diagnostics: diagnostics
+        )
+    }
+
+    @MainActor
+    private func connectChangedForTesting(
+        entry: GTKEntry,
+        runtime: GTKMainActorRuntime,
+        callback: @escaping @MainActor @Sendable () -> Void,
+        submitter: GTKSignalOperationSubmitter? = nil,
+        diagnostics: OpaquePointer? = nil
+    ) -> GTKSignalConnection? {
+        GTKSignalConnection._connectChangedForTesting(
+            entry: entry,
             runtime: runtime,
             callback: callback,
             submitter: submitter,
@@ -325,6 +364,187 @@ final class GTKSignalConnectionTests: XCTestCase {
         XCTAssertNotNil(connection)
         connection?.disconnect()
         runtime.shutdown()
+    }
+
+    @MainActor
+    func testConnectChangedOnActiveRuntimeReturnsOneConnection() {
+        let runtime = runtime()
+        let entry = entry()
+        let connection = GTKSignalConnection.connectChanged(
+            to: entry,
+            runtime: runtime,
+            callback: {}
+        )
+
+        XCTAssertNotNil(connection)
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testNativeTextMutationInvokesExactlyOneChangedCallbackWithCurrentText() {
+        let runtime = runtime()
+        let entry = entry()
+        let counter = GTKSignalTestCounter()
+        let capture = GTKSignalTextCapture()
+        let identityBefore = entry.withNativeWidget { $0 }
+        let connection = GTKSignalConnection.connectChanged(
+            to: entry,
+            runtime: runtime,
+            callback: {
+                counter.increment()
+                capture.append(entry.text)
+            }
+        )
+
+        XCTAssertNotNil(connection)
+        entry.text = "Привет 👩🏽‍🚀"
+        XCTAssertEqual(counter.value, 1)
+        XCTAssertEqual(capture.values, ["Привет 👩🏽‍🚀"])
+        XCTAssertEqual(entry.withNativeWidget { $0 }, identityBefore)
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testExplicitDisconnectPreventsLaterChangedCallbackAndIsIdempotent() {
+        let runtime = runtime()
+        let entry = entry()
+        let counter = GTKSignalTestCounter()
+        let connection = GTKSignalConnection.connectChanged(
+            to: entry,
+            runtime: runtime,
+            callback: { counter.increment() }
+        )
+
+        connection?.disconnect()
+        connection?.disconnect()
+        entry.text = "after-disconnect"
+        XCTAssertEqual(counter.value, 0)
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testChangedDisconnectThenReconnectDoesNotDuplicateDelivery() {
+        let runtime = runtime()
+        let entry = entry()
+        let firstCounter = GTKSignalTestCounter()
+        let secondCounter = GTKSignalTestCounter()
+        var first: GTKSignalConnection? = GTKSignalConnection.connectChanged(
+            to: entry,
+            runtime: runtime,
+            callback: { firstCounter.increment() }
+        )
+        XCTAssertNotNil(first)
+        first?.disconnect()
+
+        let second = GTKSignalConnection.connectChanged(
+            to: entry,
+            runtime: runtime,
+            callback: { secondCounter.increment() }
+        )
+        XCTAssertNotNil(second)
+
+        entry.text = "one"
+        entry.text = ""
+        entry.text = "two"
+        XCTAssertEqual(firstCounter.value, 0)
+        XCTAssertEqual(secondCounter.value, 3)
+        first?.disconnect()
+        first = nil
+        entry.text = ""
+        XCTAssertEqual(secondCounter.value, 4)
+
+        second?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testChangedDeinitWithoutExplicitDisconnectUsesAsyncTerminalPath() async {
+        let runtime = runtime()
+        let entry = entry()
+        let diagnostics = GTKSignalDiagnosticsBox()
+        var connection: GTKSignalConnection? = connectChangedForTesting(
+            entry: entry,
+            runtime: runtime,
+            callback: {},
+            diagnostics: diagnostics.raw
+        )
+
+        XCTAssertNotNil(connection)
+        connection = nil
+        await Task.yield()
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 1)
+        XCTAssertEqual(snapshot.pending_lease_releases, 1)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testChangedRuntimeShutdownWithPendingDisconnectReleasesExactlyOnce() {
+        let runtime = runtime()
+        let entry = entry()
+        let diagnostics = GTKSignalDiagnosticsBox()
+        var connection: GTKSignalConnection? = connectChangedForTesting(
+            entry: entry,
+            runtime: runtime,
+            callback: {},
+            diagnostics: diagnostics.raw
+        )
+
+        XCTAssertNotNil(connection)
+        connection = nil
+        runtime.shutdown()
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 1)
+        XCTAssertEqual(snapshot.pending_lease_releases, 1)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+    }
+
+    @MainActor
+    func testChangedRegistrationRejectionRollsBackWithoutLeakingContext() {
+        let runtime = runtime()
+        let entry = entry()
+        let diagnostics = GTKSignalDiagnosticsBox()
+        let holder = GTKSignalHeldOperation()
+        let script = GTKSignalRejectThenAccept(holder: holder)
+        let counter = GTKSignalTestCounter()
+        var connection = connectChangedForTesting(
+            entry: entry,
+            runtime: runtime,
+            callback: { counter.increment() },
+            submitter: { operation in script.submit(operation) },
+            diagnostics: diagnostics.raw
+        )
+
+        connection?.disconnect()
+        entry.text = "while-pending"
+        XCTAssertEqual(counter.value, 1)
+        connection = nil
+        holder.operation?.run()
+        entry.text = ""
+        XCTAssertEqual(counter.value, 1)
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.registration_rollbacks, 1)
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 2)
+        XCTAssertEqual(snapshot.pending_lease_releases, 2)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+        runtime.shutdown()
+    }
+
+    func testChangedPublicSurfaceUsesGTKEntryAndHidesGeneratedHandles() throws {
+        let sourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/UltraGTK/Runtime/GTKSignalConnection.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+
+        XCTAssertTrue(source.contains("public static func connectChanged("))
+        XCTAssertTrue(source.contains("to entry: GTKEntry"))
+        XCTAssertFalse(source.contains("GTKEntryHandle"))
+        XCTAssertFalse(source.contains("connectChanged(\n        to entry: GTKEntryHandle"))
     }
 
     func testPublicSurfaceDoesNotExposeGeneratedHandles() throws {

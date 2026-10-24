@@ -16,6 +16,10 @@ gboolean ultra_gtk_is_box(gpointer object) {
     return object != NULL && GTK_IS_BOX(object);
 }
 
+gboolean ultra_gtk_is_entry(gpointer object) {
+    return object != NULL && GTK_IS_ENTRY(object);
+}
+
 gboolean ultra_gtk_is_window(gpointer object) {
     return object != NULL && GTK_IS_WINDOW(object);
 }
