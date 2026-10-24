@@ -9,30 +9,40 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve the generated M2 GTK4 native foundation and provenance.
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
-- [x] Validate the published constraint/free-view foundation on Swift 6.3.3 and Swift 6.4.0.
 
-Historical published boundary at the start of the current P05 publication preparation:
-- annotated `3.0.0-alpha.6`;
-- target `c84da5090baef46c4e95ac9dd81bb985aeed077e`.
+Published boundary at the start of the current text-input publication preparation:
+- annotated `3.0.0-alpha.7`;
+- target `4aad288e9a899fa396fe2a41a91e6b2b6c16dc96`.
 
-## P05 — GTKBox lifecycle hooks
+## GTKBox lifecycle foundation
 
 - [x] Add truthful post-success GTKBox lifecycle observation without transferring native hierarchy/retention ownership out of GTKBox.
 - [x] Keep public `append/remove` non-open.
-- [x] Add `_didAppendChild` and `_didRemoveChild` subclass hooks.
 - [x] Preserve alias-safe append behavior and exact-wrapper-owned remove behavior.
-- [x] Complete independent corrected plan audit CLEAN.
+- [x] Publish the accepted foundation in annotated `3.0.0-alpha.7`.
+
+## GTKEntry text input foundation
+
+- [x] Add public native `GTKEntry` construction and explicit ownership/adoption paths.
+- [x] Add NUL-free Unicode text get/set semantics.
+- [x] Add public editable change-signal connection through `GTKSignalConnection`.
+- [x] Preserve generated handles as implementation detail.
+- [x] Validate exact wrapper identity and finalization behavior.
+- [x] Validate disconnect/reconnect and runtime shutdown lifecycle.
+- [x] Complete Swift 6.3.3: build PASS, focused 12/12 + 17/17, full 82/82.
+- [x] Complete Swift 6.4.0: build PASS, focused 12/12 + 17/17, full 82/82.
+- [x] Complete real logged-in Wayland validation.
+- [x] Complete public downstream foundation-sufficiency proof.
 - [x] Complete final independent implementation audit CLEAN.
-- [x] Validate Swift 6.3.3: build PASS, focused 5/5, full 62/62.
-- [x] Validate Swift 6.4.0: build PASS, focused 5/5, full 62/62.
-- [x] Complete real logged-in Wayland validation on both toolchains.
-- [x] Complete disposable downstream Ultra compatibility proof.
-- [ ] Complete the final release-snapshot audit including release documentation.
-- [ ] Pass the explicit local tag and remote publication gates for the intended `3.0.0-alpha.7` release.
+- [ ] Complete final release-snapshot audit including release documentation.
+- [ ] Pass explicit local tag and remote publication gates for the intended `3.0.0-alpha.8` release.
 
-P05 source/test commit:
-`5450c4037d1567851b66d1f7d1c935657d75b2cf` — `🪚 Add GTK box lifecycle hooks`.
+Accepted implementation commit:
+`26bdea6b2795a1c9c9dd67ff8017bfb8eda8fcd9` — `⌨️ Add GTKEntry text input foundation`.
 
-This source tree does not by itself assert that `3.0.0-alpha.7` has been published. The annotated remote tag/ref is the authoritative publication fact.
+Accepted architecture documentation commit:
+`47c4c71fc070d8c5285fed31849d9ababcd0f7d6` — `📖 Document GTKEntry native wrapper`.
+
+This source tree does not by itself assert that `3.0.0-alpha.8` has been published. The annotated remote tag/ref is the authoritative publication fact.
 
 No broad GTK support claim follows from this milestone alone.
