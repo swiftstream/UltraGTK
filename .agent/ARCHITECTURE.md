@@ -25,5 +25,5 @@ application
 9. Generated files are deterministic mechanical output. Manual edits to generated Swift invalidate provenance.
 10. Legacy adapter names and peer-object strategy are prohibited as the production native path.
 11. Production promotion happens in place in this repository; no second UltraGTK repository is created.
-12. The authoritative published boundary at the start of the current text-input publication preparation is annotated `3.0.0-alpha.7` at `4aad288e9a899fa396fe2a41a91e6b2b6c16dc96`. Candidate source beyond that boundary is not published merely because it is locally accepted.
+12. The authoritative published boundary at the start of the current scrolling publication preparation is annotated `3.0.0-alpha.8` at `6b4c919e7f9de03816c1fbec57a4f7f07545d9e8`. Candidate source beyond that boundary is not published merely because it is locally accepted.
 13. Publication remains separately gated. Local source, plan, or audit acceptance is not a broad GTK support/release claim.
