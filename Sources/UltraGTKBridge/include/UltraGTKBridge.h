@@ -23,6 +23,7 @@ gboolean ultra_gtk_is_label(gpointer object);
 gboolean ultra_gtk_is_box(gpointer object);
 gboolean ultra_gtk_is_entry(gpointer object);
 gboolean ultra_gtk_is_window(gpointer object);
+gboolean ultra_gtk_is_scrolled_window(gpointer object);
 GObject *ultra_gtk_plain_object_new(void);
 GtkWidget *ultra_gtk_widget_new_box(void);
 GtkWidget *ultra_gtk_constraint_view_new(void);

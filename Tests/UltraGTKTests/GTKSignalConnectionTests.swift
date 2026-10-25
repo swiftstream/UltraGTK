@@ -118,6 +118,23 @@ private final class GTKSignalTextCapture: @unchecked Sendable {
     }
 }
 
+private final class GTKSignalValueCapture: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [Double] = []
+
+    var values: [Double] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+
+    func append(_ value: Double) {
+        lock.lock()
+        storage.append(value)
+        lock.unlock()
+    }
+}
+
 final class GTKSignalConnectionTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -531,6 +548,306 @@ final class GTKSignalConnectionTests: XCTestCase {
         XCTAssertEqual(snapshot.pending_lease_releases, 2)
         XCTAssertEqual(snapshot.wrapper_releases, 1)
         runtime.shutdown()
+    }
+
+    @MainActor
+    private func connectValueChangedForTesting(
+        adjustment: GTKAdjustment,
+        runtime: GTKMainActorRuntime,
+        callback: @escaping @MainActor @Sendable () -> Void,
+        submitter: GTKSignalOperationSubmitter? = nil,
+        diagnostics: OpaquePointer? = nil
+    ) -> GTKSignalConnection? {
+        GTKSignalConnection._connectValueChangedForTesting(
+            adjustment: adjustment,
+            runtime: runtime,
+            callback: callback,
+            submitter: submitter,
+            diagnostics: diagnostics
+        )
+    }
+
+    /// Test-only raw configuration of the SAME native GtkAdjustment. This stays private to the
+    /// test harness: UltraGTK deliberately exposes no public adjustment construction/configuration.
+    @MainActor
+    private func configureAdjustmentRange(_ adjustment: GTKAdjustment) {
+        adjustment.withNativeObject { pointer in
+            gtk_adjustment_configure(
+                UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkAdjustment.self),
+                0,
+                0,
+                1000,
+                1,
+                10,
+                100
+            )
+        }
+    }
+
+    @MainActor
+    private func adjustment() -> GTKAdjustment {
+        let scrolled = GTKScrolledWindow()
+        // The scrolled window wrapper is deliberately not retained: the adjustment holds its own
+        // independent native ref, which is exactly the ownership model under test.
+        return scrolled.verticalAdjustment
+    }
+
+    @MainActor
+    func testConnectValueChangedOnActiveRuntimeReturnsOneConnection() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: {}
+        )
+
+        XCTAssertNotNil(connection)
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testConnectValueChangedOnInactiveRuntimeReturnsNoConnection() {
+        let runtime = runtime()
+        runtime.shutdown()
+        let adjustment = adjustment()
+
+        XCTAssertNil(
+            GTKSignalConnection.connectValueChanged(to: adjustment, runtime: runtime, callback: {})
+        )
+    }
+
+    @MainActor
+    func testOneEffectiveNativeValueMutationInvokesValueChangedOnce() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let counter = GTKSignalTestCounter()
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: { counter.increment() }
+        )
+
+        XCTAssertNotNil(connection)
+        adjustment.value = 250
+        XCTAssertEqual(counter.value, 1)
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedCallbackReadsCurrentAuthoritativeAdjustmentValue() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let capture = GTKSignalValueCapture()
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: { capture.append(adjustment.value) }
+        )
+
+        XCTAssertNotNil(connection)
+        adjustment.value = 400
+        adjustment.value = 55.5
+        XCTAssertEqual(capture.values, [400, 55.5])
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedPreservesSameNativeAdjustmentIdentity() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let before = adjustment.withNativeObject { $0 }
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: {}
+        )
+        adjustment.value = 120
+        let after = adjustment.withNativeObject { $0 }
+
+        XCTAssertNotNil(connection)
+        XCTAssertEqual(before, after)
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedExplicitDisconnectPreventsLaterCallbackAndIsIdempotent() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let counter = GTKSignalTestCounter()
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: { counter.increment() }
+        )
+
+        connection?.disconnect()
+        connection?.disconnect()
+        adjustment.value = 300
+        XCTAssertEqual(counter.value, 0)
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedDisconnectThenReconnectDoesNotDuplicateDelivery() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let firstCounter = GTKSignalTestCounter()
+        let secondCounter = GTKSignalTestCounter()
+        var first: GTKSignalConnection? = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: { firstCounter.increment() }
+        )
+        XCTAssertNotNil(first)
+        first?.disconnect()
+
+        let second = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: { secondCounter.increment() }
+        )
+        XCTAssertNotNil(second)
+
+        adjustment.value = 10
+        adjustment.value = 0
+        adjustment.value = 20
+        XCTAssertEqual(firstCounter.value, 0)
+        XCTAssertEqual(secondCounter.value, 3)
+        second?.disconnect()
+        first?.disconnect()
+        first = nil
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedDeinitWithoutExplicitDisconnectUsesAsyncTerminalPath() async {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        let diagnostics = GTKSignalDiagnosticsBox()
+        var connection: GTKSignalConnection? = connectValueChangedForTesting(
+            adjustment: adjustment,
+            runtime: runtime,
+            callback: {},
+            diagnostics: diagnostics.raw
+        )
+
+        XCTAssertNotNil(connection)
+        connection = nil
+        await Task.yield()
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 1)
+        XCTAssertEqual(snapshot.pending_lease_releases, 1)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testValueChangedRuntimeShutdownWithPendingDisconnectReleasesExactlyOnce() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        let diagnostics = GTKSignalDiagnosticsBox()
+        var connection: GTKSignalConnection? = connectValueChangedForTesting(
+            adjustment: adjustment,
+            runtime: runtime,
+            callback: {},
+            diagnostics: diagnostics.raw
+        )
+
+        XCTAssertNotNil(connection)
+        connection = nil
+        runtime.shutdown()
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 1)
+        XCTAssertEqual(snapshot.pending_lease_releases, 1)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+    }
+
+    @MainActor
+    func testValueChangedRegistrationRejectionRollsBackWithoutLeakingContext() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let diagnostics = GTKSignalDiagnosticsBox()
+        let holder = GTKSignalHeldOperation()
+        let script = GTKSignalRejectThenAccept(holder: holder)
+        let counter = GTKSignalTestCounter()
+        var connection = connectValueChangedForTesting(
+            adjustment: adjustment,
+            runtime: runtime,
+            callback: { counter.increment() },
+            submitter: { operation in script.submit(operation) },
+            diagnostics: diagnostics.raw
+        )
+
+        connection?.disconnect()
+        adjustment.value = 60
+        XCTAssertEqual(counter.value, 1)
+        connection = nil
+        holder.operation?.run()
+        adjustment.value = 0
+        XCTAssertEqual(counter.value, 1)
+        let snapshot = diagnostics.snapshot()
+        XCTAssertEqual(snapshot.registration_rollbacks, 1)
+        XCTAssertEqual(snapshot.pending_lease_acquisitions, 2)
+        XCTAssertEqual(snapshot.pending_lease_releases, 2)
+        XCTAssertEqual(snapshot.wrapper_releases, 1)
+        runtime.shutdown()
+    }
+
+    @MainActor
+    func testProgrammaticValueWriteIsObservableThroughValueChanged() {
+        let runtime = runtime()
+        let adjustment = adjustment()
+        configureAdjustmentRange(adjustment)
+        let counter = GTKSignalTestCounter()
+        let capture = GTKSignalValueCapture()
+        let connection = GTKSignalConnection.connectValueChanged(
+            to: adjustment,
+            runtime: runtime,
+            callback: {
+                counter.increment()
+                capture.append(adjustment.value)
+            }
+        )
+        XCTAssertNotNil(connection)
+
+        // A native no-op write produces no signal, because notification truth is native effective change.
+        adjustment.value = 0
+        XCTAssertEqual(counter.value, 0)
+
+        adjustment.value = 9999
+        XCTAssertEqual(adjustment.value, 900, "native GTK clamps to upper minus page size")
+        XCTAssertEqual(counter.value, 1)
+        XCTAssertEqual(capture.values, [900])
+
+        connection?.disconnect()
+        runtime.shutdown()
+    }
+
+    func testValueChangedPublicSurfaceUsesGTKAdjustmentAndHidesGeneratedHandles() throws {
+        let sourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/UltraGTK/Runtime/GTKSignalConnection.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+
+        XCTAssertTrue(source.contains("public static func connectValueChanged("))
+        XCTAssertTrue(source.contains("to adjustment: GTKAdjustment"))
+        XCTAssertTrue(source.contains("ultra_gtk_signal_connect_value_changed"))
+        XCTAssertFalse(source.contains("GTKAdjustmentHandle"))
+        XCTAssertFalse(source.contains("GTKScrolledWindowHandle"))
+        XCTAssertFalse(source.contains("public static func connectValueChanged(\n        adjustment: GTKAdjustmentHandle"))
     }
 
     func testChangedPublicSurfaceUsesGTKEntryAndHidesGeneratedHandles() throws {

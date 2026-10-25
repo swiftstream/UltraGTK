@@ -268,6 +268,15 @@ ultra_gtk_signal_changed_thunk(
     ultra_gtk_signal_invoke(user_data);
 }
 
+static void
+ultra_gtk_signal_value_changed_thunk(
+    GtkAdjustment *adjustment,
+    gpointer user_data
+) {
+    (void)adjustment;
+    ultra_gtk_signal_invoke(user_data);
+}
+
 static UltraGTKSignalConnectionState *
 ultra_gtk_signal_connect_common(
     gpointer emitter,
@@ -470,6 +479,25 @@ ultra_gtk_signal_connect_changed(
         editable,
         "changed",
         G_CALLBACK(ultra_gtk_signal_changed_thunk),
+        callback,
+        context,
+        context_destroy,
+        diagnostics
+    );
+}
+
+UltraGTKSignalConnectionState *
+ultra_gtk_signal_connect_value_changed(
+    GtkAdjustment *adjustment,
+    UltraGTKSignalSemanticCallback callback,
+    gpointer context,
+    UltraGTKSignalContextDestroy context_destroy,
+    UltraGTKSignalDiagnostics *diagnostics
+) {
+    return ultra_gtk_signal_connect_common(
+        adjustment,
+        "value-changed",
+        G_CALLBACK(ultra_gtk_signal_value_changed_thunk),
         callback,
         context,
         context_destroy,

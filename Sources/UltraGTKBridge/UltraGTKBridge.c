@@ -24,6 +24,10 @@ gboolean ultra_gtk_is_window(gpointer object) {
     return object != NULL && GTK_IS_WINDOW(object);
 }
 
+gboolean ultra_gtk_is_scrolled_window(gpointer object) {
+    return object != NULL && GTK_IS_SCROLLED_WINDOW(object);
+}
+
 GObject *ultra_gtk_plain_object_new(void) {
     return g_object_new(G_TYPE_OBJECT, NULL);
 }
