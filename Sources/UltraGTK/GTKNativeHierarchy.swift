@@ -176,6 +176,41 @@ open class GTKEntry: GTKView {
 
 public enum GTKBoxOrientation: Sendable { case horizontal, vertical }
 
+/// Outcome of walking the native parent chain that starts strictly above a given widget.
+internal enum GTKNativeAncestry {
+    /// The queried pointer appeared on the way up.
+    case found
+    /// The walk reached an unparented widget without ever matching the queried pointer.
+    case unparented
+    /// A native parent repeated before the walk terminated, so no ancestry claim is trustworthy.
+    case cyclic
+}
+
+/// Walks native parents starting above `start`, matching exact native pointers rather than types.
+/// Starting above the candidate is what keeps containment non-self-inclusive, and repeat
+/// detection is what keeps the walk terminating: GTK can hold an already-cyclic parent graph, so
+/// a bare `while parent != nil` walk is not an option here. For every observed node the queried
+/// comparison happens before the repeat check, and a repeated parent is fail-closed rather than
+/// optimistic. Production callers use the default `parentProvider`, which is the real native parent
+/// lookup; the closure seam exists only so the termination behavior can be exercised against a
+/// synthetic chain instead of a deliberately corrupted real GTK parent graph.
+internal func gtkNativeAncestry(
+    above start: UnsafeMutablePointer<GtkWidget>,
+    for queried: UnsafeMutablePointer<GtkWidget>,
+    parentProvider: (UnsafeMutablePointer<GtkWidget>) -> UnsafeMutablePointer<GtkWidget>? = { widget in
+        gtk_widget_get_parent(widget)
+    }
+) -> GTKNativeAncestry {
+    var visited: Set<UnsafeMutablePointer<GtkWidget>> = []
+    var ancestor = parentProvider(start)
+    while let current = ancestor {
+        if current == queried { return .found }
+        if !visited.insert(current).inserted { return .cyclic }
+        ancestor = parentProvider(current)
+    }
+    return .unparented
+}
+
 @MainActor
 open class GTKBox: GTKView {
     private var retainedChildren: [GTKView] = []
@@ -221,6 +256,12 @@ open class GTKBox: GTKView {
         guard !retainedChildren.contains(where: { $0 === child }) else { return }
         guard !retainedChildren.contains(where: { $0.widgetPointer == childWidget }) else { return }
         guard gtk_widget_get_parent(childWidget) == nil else { return }
+        // An unparented candidate can still enclose this box through its own descendants, so the
+        // walk starts above the destination and queries the candidate: only an unparented verdict is
+        // safe here. Found means the candidate is a native ancestor and cyclic means the parent
+        // graph is already untrustworthy, so both reject before any native append, leaving
+        // retainedChildren and the append hook untouched.
+        guard gtkNativeAncestry(above: widgetPointer, for: childWidget) == .unparented else { return }
 
         ultra_gtk_box_append(widgetPointer, childWidget)
         guard gtk_widget_get_parent(childWidget) == widgetPointer else { return }
@@ -355,7 +396,7 @@ open class GTKScrolledWindow: GTKView {
             }
             guard gtk_widget_get_parent(childWidget) == nil else { return }
             // The candidate may already enclose this instance rather than merely sit beside it.
-            guard nativeAncestry(above: widgetPointer, for: childWidget) == .unparented else { return }
+            guard gtkNativeAncestry(above: widgetPointer, for: childWidget) == .unparented else { return }
         }
 
         let oldChild = retainedChild
@@ -366,39 +407,12 @@ open class GTKScrolledWindow: GTKView {
         // Native hierarchy is the transition truth: the detached child must no longer descend from
         // this scrolled window and the installed child must. Hooks stay un-fired until both hold.
         // Anything other than a confirmed verdict on either half fails closed.
-        if let oldChildWidget, nativeAncestry(above: oldChildWidget, for: widgetPointer) != .unparented { return }
-        if let newChildWidget, nativeAncestry(above: newChildWidget, for: widgetPointer) != .found { return }
+        if let oldChildWidget, gtkNativeAncestry(above: oldChildWidget, for: widgetPointer) != .unparented { return }
+        if let newChildWidget, gtkNativeAncestry(above: newChildWidget, for: widgetPointer) != .found { return }
 
         retainedChild = child
         if let oldChild { _didRemoveChild(oldChild) }
         if let child { _didSetChild(child) }
-    }
-
-    private enum NativeAncestry {
-        /// The queried pointer appeared on the way up.
-        case found
-        /// The walk reached an unparented widget without ever matching the queried pointer.
-        case unparented
-        /// A native parent repeated before the walk terminated, so no ancestry claim is trustworthy.
-        case cyclic
-    }
-
-    /// Walks native parents starting above `start`, matching exact native pointers rather than types.
-    /// Starting above the candidate is what keeps containment non-self-inclusive, and repeat
-    /// detection is what keeps the walk terminating: GTK can hold an already-cyclic parent graph, so
-    /// a bare `while parent != nil` walk is not an option here.
-    private func nativeAncestry(
-        above start: UnsafeMutablePointer<GtkWidget>,
-        for queried: UnsafeMutablePointer<GtkWidget>
-    ) -> NativeAncestry {
-        var visited: Set<UnsafeMutablePointer<GtkWidget>> = []
-        var ancestor = gtk_widget_get_parent(start)
-        while let current = ancestor {
-            if current == queried { return .found }
-            if !visited.insert(current).inserted { return .cyclic }
-            ancestor = gtk_widget_get_parent(current)
-        }
-        return .unparented
     }
 
     open func _didSetChild(_ child: GTKView) {}
