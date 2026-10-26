@@ -10,15 +10,15 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
-Current published boundary at the start of scrolling publication preparation:
-- annotated `3.0.0-alpha.8`;
-- target `6b4c919e7f9de03816c1fbec57a4f7f07545d9e8`.
+Current published boundary:
+- annotated `3.0.0-alpha.9`;
+- target `6c9968d5cdbf0d53debf8305ffabf06e4711a4f8`.
 
 ## GTKBox lifecycle foundation
 
 - [x] Add truthful post-success GTKBox lifecycle observation without transferring native hierarchy/retention ownership out of GTKBox.
 - [x] Keep public `append/remove` non-open.
-- [x] Preserve alias-safe append behavior and exact-wrapper-owned remove behavior for the accepted published foundation.
+- [x] Preserve alias-safe append behavior and exact-wrapper-owned remove behavior.
 
 ## GTKEntry text input foundation
 
@@ -40,20 +40,28 @@ Current published boundary at the start of scrolling publication preparation:
 - [x] Preserve nested scrolling/container composition.
 - [x] Keep generator/M2 expansion unnecessary.
 - [x] Keep additional public sizing API unnecessary.
-- [x] Complete Swift 6.3.3: 31/31 + 29/29 + 125/125.
-- [x] Complete Swift 6.4.0: 31/31 + 29/29 + 125/125.
-- [x] Complete real logged-in Wayland validation: 71/0.
-- [x] Complete public downstream foundation-sufficiency proof: 56/0.
-- [x] Complete final independent implementation audit CLEAN 84/84.
+- [x] Complete Swift 6.3.3 / 6.4.0 validation and real Wayland acceptance.
+- [x] Complete public downstream foundation-sufficiency proof.
+- [x] Complete final independent implementation audit.
+- [x] Publish the accepted scrolling foundation in annotated `3.0.0-alpha.9`.
+
+## GTKBox ancestor-cycle correction
+
+- [x] Share one internal cycle-safe native ancestry helper across GTKBox and GTKScrolledWindow.
+- [x] Reject direct, deeper, and native-alias ancestor candidates in `GTKBox.append(_:)` before native mutation.
+- [x] Fail closed when a native parent chain repeats.
+- [x] Preserve valid append, existing rejection, exact-wrapper remove, and GTKScrolledWindow semantics.
+- [x] Complete falsifiable preimage / guard-deletion / repeat-detection evidence.
+- [x] Complete Swift 6.3.3: 12/12 focused, 31/31 scrolled, 59/59 relevant, 132/132 full.
+- [x] Complete Swift 6.4.0 with the same 12/31/59/132 matrix.
+- [x] Complete real logged-in Wayland W01-W16: 16/16 PASS, zero skipped.
+- [x] Complete final independent implementation audit CLEAN 72/72.
 - [ ] Complete final release-snapshot audit including release documentation.
-- [ ] Pass explicit local tag and remote publication gates for the intended `3.0.0-alpha.9` release.
+- [ ] Pass explicit local tag and remote publication gates for intended `3.0.0-alpha.10`.
 
-Accepted scrolling implementation commit:
-`4fe429a01ebf26e3a7a550fb652273274b3e57e7` — `🖱️ Add GTK scrolling native foundation`.
+Accepted correction implementation commit:
+`4bb42184877ff04a77cae5afc322024ad8a07004` — `🪚 Prevent GTK box ancestor cycles`.
 
-Accepted scrolling architecture documentation commit:
-`9da455c4cc631606909c52a2db6d47035ac98074` — `📖 Document GTK scrolling native wrappers`.
-
-This source tree does not by itself assert that `3.0.0-alpha.9` has been published. The annotated remote tag/ref is the authoritative publication fact.
+This source tree does not by itself assert that `3.0.0-alpha.10` has been published. The annotated remote tag/ref is the authoritative publication fact.
 
 No broad GTK support claim follows from this milestone alone.

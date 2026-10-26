@@ -21,9 +21,10 @@ application
 5. The accepted cross-package implementation-support boundary is narrow: top-level `GTKMainActorRuntime`, `GTKSignalConnection`, `GTKLayout`, plus read-only `GTKApplication.runtime`. Runtime generation and owned-operation internals remain non-public.
 6. `GTKFreeView` and `GTKConstraint` extend the native-first foundation with parent-owned free/content layout and constraint primitives backed by GTK4 `GtkConstraintLayout`; constraint handles remain tied to the native GTK object graph rather than introducing a second layout/peer model.
 7. Ultra remains above UltraGTK. Native-foundation milestones do not introduce any reverse dependency from UltraGTK into Ultra.
-8. Do not put Ultra-internal runtime/signal support on inherited GTK wrapper members when top-level backend support can carry it; ordinary `import Ultra` must remain clean.
-9. Generated files are deterministic mechanical output. Manual edits to generated Swift invalidate provenance.
-10. Legacy adapter names and peer-object strategy are prohibited as the production native path.
-11. Production promotion happens in place in this repository; no second UltraGTK repository is created.
-12. The authoritative published boundary at the start of the current scrolling publication preparation is annotated `3.0.0-alpha.8` at `6b4c919e7f9de03816c1fbec57a4f7f07545d9e8`. Candidate source beyond that boundary is not published merely because it is locally accepted.
-13. Publication remains separately gated. Local source, plan, or audit acceptance is not a broad GTK support/release claim.
+8. Curated native hierarchy mutation must fail closed when native ancestry cannot be proven safe. `GTKBox.append(_:)` and `GTKScrolledWindow.setChild(_:)` share an internal exact-native-pointer ancestry traversal with repeat detection rather than a shadow hierarchy.
+9. Do not put Ultra-internal runtime/signal support on inherited GTK wrapper members when top-level backend support can carry it; ordinary `import Ultra` must remain clean.
+10. Generated files are deterministic mechanical output. Manual edits to generated Swift invalidate provenance.
+11. Legacy adapter names and peer-object strategy are prohibited as the production native path.
+12. Production promotion happens in place in this repository; no second UltraGTK repository is created.
+13. The authoritative published boundary before the current hierarchy-correction release preparation is annotated `3.0.0-alpha.9` at `6c9968d5cdbf0d53debf8305ffabf06e4711a4f8`. Candidate source beyond that boundary is not published merely because it is locally accepted.
+14. Publication remains separately gated. Local source, plan, or audit acceptance is not a broad GTK support/release claim.
