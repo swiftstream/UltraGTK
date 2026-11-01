@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.9`;
-- target `6c9968d5cdbf0d53debf8305ffabf06e4711a4f8`.
+- annotated `3.0.0-alpha.10`;
+- target `597301e2d8f0a637e2408108d8042e27e8d5b45f`.
 
 ## GTKBox lifecycle foundation
 
@@ -56,12 +56,32 @@ Current published boundary:
 - [x] Complete Swift 6.4.0 with the same 12/31/59/132 matrix.
 - [x] Complete real logged-in Wayland W01-W16: 16/16 PASS, zero skipped.
 - [x] Complete final independent implementation audit CLEAN 72/72.
-- [ ] Complete final release-snapshot audit including release documentation.
-- [ ] Pass explicit local tag and remote publication gates for intended `3.0.0-alpha.10`.
+- [x] Complete final release-snapshot audit including release documentation.
+- [x] Publish the accepted hierarchy correction in annotated `3.0.0-alpha.10`.
 
 Accepted correction implementation commit:
 `4bb42184877ff04a77cae5afc322024ad8a07004` — `🪚 Prevent GTK box ancestor cycles`.
 
-This source tree does not by itself assert that `3.0.0-alpha.10` has been published. The annotated remote tag/ref is the authoritative publication fact.
+## GTKSpinner native foundation
+
+- [x] Add public `GTKSpinner: GTKView` construction backed by one authoritative `GtkSpinner`.
+- [x] Preserve exact-once GObject ownership through the existing `g_object_ref_sink` path.
+- [x] Add curated public `start()` / `stop()` commands.
+- [x] Add spinner-specific `isVisible` native round-trip.
+- [x] Keep the native spinning getter test-only.
+- [x] Keep signals, State integration, hides-when-stopped policy, and product-level `UActivityIndicator` semantics out of UltraGTK.
+- [x] Keep bridge ABI and generated M2 surface unchanged.
+- [x] Complete dual-toolchain compile probes and strict-concurrency validation.
+- [x] Complete Swift 6.3.3 focused 19/19, relevant 89/89, full 151/151, generator 74/74.
+- [x] Complete Swift 6.4.0 with the same accepted candidate bytes and validation matrix.
+- [x] Complete real logged-in Wayland W01-W11 11/11, zero skipped.
+- [x] Complete final independent implementation audit CLEAN 96/96.
+- [ ] Complete final alpha.11 release-snapshot audit including release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.11`.
+
+Accepted GTKSpinner implementation commit:
+`c437ecc22ba2e91f59322175039c13a436f51478` — `🌀 Add GTK spinner native foundation`.
+
+This source tree does not by itself assert that `3.0.0-alpha.11` has been published. The annotated remote tag/ref is the authoritative publication fact.
 
 No broad GTK support claim follows from this milestone alone.

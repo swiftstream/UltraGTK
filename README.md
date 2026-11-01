@@ -14,7 +14,7 @@ Ultra
 application
 ```
 
-`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, and `GTKWindow` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`.
+`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, and `GTKWindow` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`.
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
@@ -68,27 +68,40 @@ The published scrolling foundation provides a public native scrolling/container 
 
 Ultra owns product-level `UScrollView` and any future scroll-stack semantics above this native foundation.
 
+## GTK spinner native foundation
+
+The accepted activity-indicator substrate provides a public native `GTKSpinner` wrapper without moving product-level activity-indicator policy into UltraGTK.
+
+- `GTKSpinner` is an open `GTKView` subclass backed by one authoritative native `GtkSpinner`;
+- construction uses `gtk_spinner_new()` and the existing exact-once GObject ownership path;
+- `start()` and `stop()` expose the curated native spinning commands;
+- `isVisible` maps only the spinner-specific native visibility truth;
+- no public spinning getter, signal surface, hides-when-stopped policy, State integration, or product-level `UActivityIndicator` behavior is introduced here;
+- no bridge ABI or generated M2 expansion is required.
+
+Ultra owns any future Linux `UActivityIndicator` product semantics above this native foundation.
+
 ## Release identity
 
-The authoritative published boundary before this correction release preparation is annotated tag `3.0.0-alpha.9` at commit `6c9968d5cdbf0d53debf8305ffabf06e4711a4f8`.
+The authoritative published boundary is annotated tag `3.0.0-alpha.10` at commit `597301e2d8f0a637e2408108d8042e27e8d5b45f`.
 
-This source snapshot includes the accepted `GTKBox.append(_:)` ancestor-cycle correction and is prepared for the intended next prerelease `3.0.0-alpha.10`. Source text alone does **not** assert that the tag has been created or pushed; the actual annotated Git tag and remote ref are authoritative for publication state.
+This source snapshot includes the accepted `GTKSpinner` native foundation and is prepared for the intended next prerelease `3.0.0-alpha.11`. Source text alone does **not** assert that alpha.11 has been created or pushed; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-For the `GTKBox.append(_:)` ancestor-cycle correction candidate:
+For the `GTKSpinner` native foundation candidate:
 
-- Swift 6.3.3: GTKBoxLifecycleHookTests 12/12; GTKScrolledWindowTests 31/31; relevant hierarchy/lifecycle 59/59; full suite 132/132.
-- Swift 6.4.0: same 12/31/59/132 matrix on the exact same final bytes.
+- Swift 6.3.3: focused GTKSpinner 19/19; relevant ownership/native-wrapper suites 89/89; full UltraGTKTests 151/151; generator tests 74/74.
+- Swift 6.4.0: the same 19/89/151 matrix and generator 74/74 on the exact same accepted candidate bytes.
 - candidate-attributable compiler warnings: zero.
-- real logged-in Wayland validation: W01-W16 16/16 PASS, zero skipped.
-- DISPLAY-unset Wayland discriminator: PASS.
-- direct, deep, and native-alias ancestor rejection: PASS.
-- repeat-detection falsifiability and cyclic fail-closed behavior: PASS.
-- valid append, remove, and GTKScrolledWindow regression coverage: PASS.
-- candidate-attributable GTK/GLib/GDK warnings/criticals: zero through a proven-live sink.
-- final independent implementation audit: CLEAN, 72/72 required checks.
+- real logged-in Wayland validation: W01-W11 11/11 PASS, zero skipped.
+- one authoritative native object and `g_object_ref_sink` ownership: PASS.
+- start/stop native spinning truth and visibility round-trip: PASS.
+- exact-once native finalization: PASS.
+- dual-toolchain compile probes reject unavailable adoption initializer shape and nonisolated construction as intended.
+- candidate-attributable GTK/GLib/GDK warning/critical diagnostics: zero through proven-live diagnostic paths.
+- final independent implementation audit: CLEAN, 96/96 required checks.
 
-No broad GTK support claim follows from this narrow hierarchy-correctness milestone alone.
+No broad GTK support claim follows from this narrow native-foundation milestone alone.
 
 Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
