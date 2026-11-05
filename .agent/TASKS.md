@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.10`;
-- target `597301e2d8f0a637e2408108d8042e27e8d5b45f`.
+- annotated `3.0.0-alpha.11`;
+- target `8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7`.
 
 ## GTKBox lifecycle foundation
 
@@ -76,12 +76,34 @@ Accepted correction implementation commit:
 - [x] Complete Swift 6.4.0 with the same accepted candidate bytes and validation matrix.
 - [x] Complete real logged-in Wayland W01-W11 11/11, zero skipped.
 - [x] Complete final independent implementation audit CLEAN 96/96.
-- [ ] Complete final alpha.11 release-snapshot audit including release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.11`.
+- [x] Complete final alpha.11 release-snapshot preparation and audit.
+- [x] Publish the accepted spinner foundation in annotated `3.0.0-alpha.11`.
 
 Accepted GTKSpinner implementation commit:
 `c437ecc22ba2e91f59322175039c13a436f51478` — `🌀 Add GTK spinner native foundation`.
 
-This source tree does not by itself assert that `3.0.0-alpha.11` has been published. The annotated remote tag/ref is the authoritative publication fact.
+Published GTKSpinner release snapshot:
+`8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7` — `📖 Prepare GTK spinner release`, tagged `3.0.0-alpha.11`.
+
+## GTKConstraint native-strength foundation
+
+- [x] Add `GTKConstraintNativeStrength` with exact GTK-native weak / medium / strong / required values.
+- [x] Preserve legacy `strength: Float` source compatibility and normalized/clamped `1...1000` semantics.
+- [x] Keep legacy `1000` equal to native GTK `MEDIUM`; expose true `REQUIRED = 1_001_001_000` only through the named native-strength surface.
+- [x] Preserve normalized/native request mode across constant-only updates and `refresh()`; support explicit mode transitions in both directions.
+- [x] Replace native constraints through detached construction, exact old-layout membership proof, old detach, then new retain/attach.
+- [x] Preserve recoverable failure safety and balanced bridge/GObject ownership.
+- [x] Remove the rejected public test-only layout-membership bridge hook; keep material observability test-only through UltraCGTK.
+- [x] Complete final Swift 6.3.3 / Swift 6.4 validation with zero candidate-attributable compiler warnings.
+- [x] Complete exactly one authoritative real-Wayland W01-W14 material execution: 14/14 PASS.
+- [x] Complete final independent implementation/integration audit CLEAN, A01-A21 = 21/21 PASS.
+- [x] Accept and locally commit the exact five-file candidate.
+- [ ] Complete final `3.0.0-alpha.12` release-snapshot audit including this release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.12`.
+
+Accepted GTKConstraint native-strength implementation commit:
+`627bfc06e762fe77763a6a880a2ca4694e30b6ca` — `🪚 Add native GTK constraint strengths`.
+
+This source tree does not by itself assert that `3.0.0-alpha.12` has been published. The annotated remote tag/ref is the authoritative publication fact.
 
 No broad GTK support claim follows from this milestone alone.

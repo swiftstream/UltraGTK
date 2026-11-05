@@ -24,6 +24,9 @@ The generated M2 bindings and frozen provenance provide the selected GTK4 native
 
 - `GTKFreeView` owns native free/content children and constraint lifetime.
 - `GTKConstraint` materializes relationships against the native GTK object graph.
+- Legacy `strength: Float` remains the normalized/clamped `1...1000` surface; legacy `1000` remains native GTK `MEDIUM`, not `REQUIRED`.
+- `GTKConstraintNativeStrength` exposes the named GTK-native solver strengths exactly: `weak = 1`, `medium = 1000`, `strong = 1_000_000_000`, `required = 1_001_001_000`.
+- Constant/strength updates preserve the active normalized/native request mode. Native replacement is constructed detached, the old constraint is proven in the exact parent layout and detached, then the replacement is retained and attached; conflicting REQUIRED equalities are never attached simultaneously.
 - UltraGTK remains the native owner; Ultra sits above it and UltraGTK has no reverse dependency on Ultra.
 
 ## GTKBox lifecycle and hierarchy safety
@@ -83,24 +86,24 @@ Ultra owns any future Linux `UActivityIndicator` product semantics above this na
 
 ## Release identity
 
-The authoritative published boundary is annotated tag `3.0.0-alpha.10` at commit `597301e2d8f0a637e2408108d8042e27e8d5b45f`.
+The authoritative published boundary is annotated tag `3.0.0-alpha.11` at commit `8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7`.
 
-This source snapshot includes the accepted `GTKSpinner` native foundation and is prepared for the intended next prerelease `3.0.0-alpha.11`. Source text alone does **not** assert that alpha.11 has been created or pushed; the actual annotated Git tag and remote ref are authoritative for publication state.
+This source snapshot additionally includes the accepted GTK native constraint-strength foundation at commit `627bfc06e762fe77763a6a880a2ca4694e30b6ca` and is prepared for the intended next prerelease `3.0.0-alpha.12`. Source text alone does **not** assert that alpha.12 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-For the `GTKSpinner` native foundation candidate:
+For the GTK native constraint-strength foundation candidate:
 
-- Swift 6.3.3: focused GTKSpinner 19/19; relevant ownership/native-wrapper suites 89/89; full UltraGTKTests 151/151; generator tests 74/74.
-- Swift 6.4.0: the same 19/89/151 matrix and generator 74/74 on the exact same accepted candidate bytes.
+- Swift 6.3.3: the 18 ordinary focused constraint tests PASS plus one intentional material-gated skip; full UltraGTKTests retain 161 ordinary PASS plus the same sole material-gated skip; generator tests 74/74 PASS.
+- Swift 6.4.0: the same focused/full logical inventory and sole intentional material-gated skip; generator tests 74/74 PASS.
 - candidate-attributable compiler warnings: zero.
-- real logged-in Wayland validation: W01-W11 11/11 PASS, zero skipped.
-- one authoritative native object and `g_object_ref_sink` ownership: PASS.
-- start/stop native spinning truth and visibility round-trip: PASS.
-- exact-once native finalization: PASS.
-- dual-toolchain compile probes reject unavailable adoption initializer shape and nonisolated construction as intended.
-- candidate-attributable GTK/GLib/GDK warning/critical diagnostics: zero through proven-live diagnostic paths.
-- final independent implementation audit: CLEAN, 96/96 required checks.
+- real logged-in Wayland validation: W01-W14 14/14 PASS in exactly one authoritative material execution.
+- true native GTK `REQUIRED = 1_001_001_000`: PASS before and after constant update.
+- same Swift handle across update, replacement native identity changes, and old native identity is absent from the live `GtkConstraintLayout` model after replacement: PASS.
+- actual native child allocation responds from width 80 to width 120 under the bounded `250 × 20 ms` polling contract: PASS.
+- candidate-attributable GTK/GLib/GDK warnings and criticals: zero through proven-live classic and structured diagnostic paths.
+- explicit remove/teardown returns constraint count to zero and detaches the child hierarchy cleanly: PASS.
+- final independent implementation/integration audit: CLEAN, A01-A21 = 21/21 PASS.
 
 No broad GTK support claim follows from this narrow native-foundation milestone alone.
 

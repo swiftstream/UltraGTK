@@ -26,6 +26,7 @@ application
 10. Generated files are deterministic mechanical output. Manual edits to generated Swift invalidate provenance.
 11. Legacy adapter names and peer-object strategy are prohibited as the production native path.
 12. Production promotion happens in place in this repository; no second UltraGTK repository is created.
-13. The authoritative published boundary is annotated `3.0.0-alpha.10` at `597301e2d8f0a637e2408108d8042e27e8d5b45f`. Candidate source beyond that boundary is not published merely because it is locally accepted.
+13. The authoritative published boundary is annotated `3.0.0-alpha.11` at `8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7`. Candidate source beyond that boundary is not published merely because it is locally accepted.
 14. `GTKSpinner` is the native activity-indicator substrate only: one authoritative `GtkSpinner`, exact existing GObject ownership provenance, public construction/start/stop and spinner-specific visibility. Native spinning inspection remains test-only; signals, State integration, hides-when-stopped policy, and product-level `UActivityIndicator` semantics remain above UltraGTK.
-15. Publication remains separately gated. Local source, plan, or audit acceptance is not a broad GTK support/release claim.
+15. Constraint strength has two intentionally distinct surfaces: legacy `strength: Float` remains normalized/clamped to `1...1000` with legacy `1000` equal to native GTK `MEDIUM`; `GTKConstraintNativeStrength` exposes only the named GTK-native strengths, including true `REQUIRED = 1_001_001_000`. Replacement updates must construct detached, prove the exact old layout membership, detach old, then retain/attach new so conflicting REQUIRED equalities are never attached simultaneously.
+16. Publication remains separately gated. Local source, plan, audit, or commit acceptance is not a broad GTK support/release claim.
