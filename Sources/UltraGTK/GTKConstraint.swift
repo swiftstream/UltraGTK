@@ -32,6 +32,17 @@ public enum GTKConstraintRelation: Int32, CaseIterable, Sendable {
     case greaterThanOrEqual = 1
 }
 
+/// GTK native solver strengths, forwarded truthfully to the underlying backend.
+///
+/// These are raw GTK values, not normalized Ultra priorities: legacy `strength: Float`
+/// input remains clamped to the 1...1000 normalized range and is unaffected by this type.
+public enum GTKConstraintNativeStrength: Int32, CaseIterable, Sendable {
+    case weak = 1
+    case medium = 1000
+    case strong = 1000000000
+    case required = 1001001000
+}
+
 public enum GTKConstraintConflictReason: Equatable, Sendable {
     case parentIsNotFreeContent
     case targetIsNotOwnedByParent
@@ -53,6 +64,20 @@ public enum GTKConstraintError: Error, Equatable, Sendable {
 fileprivate struct _GTKConstraintStrengthResolution {
     let nativeValue: Int32
     let wasClamped: Bool
+}
+
+fileprivate enum _GTKConstraintStrengthRequest {
+    case normalized(Float)
+    case native(GTKConstraintNativeStrength)
+
+    func resolve() throws -> _GTKConstraintStrengthResolution {
+        switch self {
+        case .normalized(let value):
+            return try _gtkConstraintStrength(value)
+        case .native(let strength):
+            return _GTKConstraintStrengthResolution(nativeValue: strength.rawValue, wasClamped: false)
+        }
+    }
 }
 
 fileprivate struct _GTKConstraintMaterialization {
@@ -98,17 +123,23 @@ fileprivate func _gtkConstraintBelongs(_ view: GTKView, to parent: GTKFreeView) 
     return viewPointer == parent.widgetPointer || gtk_widget_get_parent(viewPointer) == parent.widgetPointer
 }
 
-fileprivate func _gtkConstraintMaterialize(
+fileprivate struct _GTKConstraintGeometry {
+    let nativeTargetAttribute: Int32
+    let nativeSourceAttribute: Int32
+    let foldedConstant: Double
+    let strength: _GTKConstraintStrengthResolution
+}
+
+fileprivate func _gtkConstraintValidate(
     in parent: GTKFreeView,
     target: GTKView,
     targetAttribute: GTKConstraintAttribute,
-    relation: GTKConstraintRelation,
     source: GTKView?,
     sourceAttribute: GTKConstraintAttribute,
     multiplier: Double,
     constant: Double,
-    strength: Float
-) throws -> _GTKConstraintMaterialization {
+    strengthRequest: _GTKConstraintStrengthRequest
+) throws -> _GTKConstraintGeometry {
     guard multiplier.isFinite else {
         throw GTKConstraintError.structuralConflict(.invalidMultiplier)
     }
@@ -143,23 +174,95 @@ fileprivate func _gtkConstraintMaterialize(
         throw GTKConstraintError.structuralConflict(.invalidConstant)
     }
 
-    let strengthResolution = try _gtkConstraintStrength(strength)
+    return _GTKConstraintGeometry(
+        nativeTargetAttribute: targetProjection.native,
+        nativeSourceAttribute: sourceProjection?.native ?? GTKConstraintAttribute.none.rawValue,
+        foldedConstant: foldedConstant,
+        strength: try strengthRequest.resolve()
+    )
+}
+
+fileprivate func _gtkConstraintMaterialize(
+    in parent: GTKFreeView,
+    target: GTKView,
+    targetAttribute: GTKConstraintAttribute,
+    relation: GTKConstraintRelation,
+    source: GTKView?,
+    sourceAttribute: GTKConstraintAttribute,
+    multiplier: Double,
+    constant: Double,
+    strengthRequest: _GTKConstraintStrengthRequest
+) throws -> _GTKConstraintMaterialization {
+    let geometry = try _gtkConstraintValidate(
+        in: parent,
+        target: target,
+        targetAttribute: targetAttribute,
+        source: source,
+        sourceAttribute: sourceAttribute,
+        multiplier: multiplier,
+        constant: constant,
+        strengthRequest: strengthRequest
+    )
     guard let nativeConstraint = ultra_gtk_constraint_create(
         parent.widgetPointer,
         target.widgetPointer,
-        targetProjection.native,
+        geometry.nativeTargetAttribute,
         relation.rawValue,
         source?.widgetPointer,
-        sourceProjection?.native ?? GTKConstraintAttribute.none.rawValue,
+        geometry.nativeSourceAttribute,
         multiplier,
-        foldedConstant,
-        strengthResolution.nativeValue
+        geometry.foldedConstant,
+        geometry.strength.nativeValue
     ) else {
         throw GTKConstraintError.structuralConflict(.nativeOperationFailed)
     }
     return _GTKConstraintMaterialization(
         nativeConstraint: nativeConstraint,
-        strength: strengthResolution
+        strength: geometry.strength
+    )
+}
+
+/// Replaces the attached native constraint in a single bridge operation, so an updated
+/// REQUIRED constraint is never simultaneously live with the one it supersedes.
+fileprivate func _gtkConstraintReplace(
+    in parent: GTKFreeView,
+    oldConstraint: OpaquePointer,
+    target: GTKView,
+    targetAttribute: GTKConstraintAttribute,
+    relation: GTKConstraintRelation,
+    source: GTKView?,
+    sourceAttribute: GTKConstraintAttribute,
+    multiplier: Double,
+    constant: Double,
+    strengthRequest: _GTKConstraintStrengthRequest
+) throws -> _GTKConstraintMaterialization {
+    let geometry = try _gtkConstraintValidate(
+        in: parent,
+        target: target,
+        targetAttribute: targetAttribute,
+        source: source,
+        sourceAttribute: sourceAttribute,
+        multiplier: multiplier,
+        constant: constant,
+        strengthRequest: strengthRequest
+    )
+    guard let nativeConstraint = ultra_gtk_constraint_replace(
+        parent.widgetPointer,
+        oldConstraint,
+        target.widgetPointer,
+        geometry.nativeTargetAttribute,
+        relation.rawValue,
+        source?.widgetPointer,
+        geometry.nativeSourceAttribute,
+        multiplier,
+        geometry.foldedConstant,
+        geometry.strength.nativeValue
+    ) else {
+        throw GTKConstraintError.structuralConflict(.nativeOperationFailed)
+    }
+    return _GTKConstraintMaterialization(
+        nativeConstraint: nativeConstraint,
+        strength: geometry.strength
     )
 }
 
@@ -173,7 +276,7 @@ public final class GTKConstraintHandle {
     private let sourceAttribute: GTKConstraintAttribute
     private let multiplier: Double
     private var semanticConstant: Double
-    private var semanticStrength: Float
+    private var strengthRequest: _GTKConstraintStrengthRequest
     private var nativeAddress: UInt?
 
     private var nativeConstraint: OpaquePointer? {
@@ -194,7 +297,7 @@ public final class GTKConstraintHandle {
         sourceAttribute: GTKConstraintAttribute,
         multiplier: Double,
         constant: Double,
-        strength: Float,
+        strengthRequest: _GTKConstraintStrengthRequest,
         materialization: _GTKConstraintMaterialization
     ) {
         self.owner = owner
@@ -205,7 +308,7 @@ public final class GTKConstraintHandle {
         self.sourceAttribute = sourceAttribute
         self.multiplier = multiplier
         self.semanticConstant = constant
-        self.semanticStrength = strength
+        self.strengthRequest = strengthRequest
         self.nativeAddress = UInt(bitPattern: materialization.nativeConstraint)
         self.strengthWasClamped = materialization.strength.wasClamped
     }
@@ -240,18 +343,35 @@ public final class GTKConstraintHandle {
         nativeConstraint.map(ultra_gtk_constraint_get_multiplier)
     }
 
+    /// Read-only native object identity; deliberately not public API.
+    package var nativeIdentity: UInt? {
+        nativeAddress
+    }
+
     package func references(_ view: GTKView) -> Bool {
         target === view || source === view
     }
 
     public func update(constant: Double? = nil, strength: Float? = nil) throws {
+        let nextRequest: _GTKConstraintStrengthRequest = strength.map { .normalized($0) } ?? strengthRequest
+        try replaceNativeConstraint(constant: constant, strengthRequest: nextRequest)
+    }
+
+    public func update(constant: Double? = nil, nativeStrength: GTKConstraintNativeStrength) throws {
+        try replaceNativeConstraint(constant: constant, strengthRequest: .native(nativeStrength))
+    }
+
+    private func replaceNativeConstraint(
+        constant: Double?,
+        strengthRequest nextRequest: _GTKConstraintStrengthRequest
+    ) throws {
         guard let owner, let target, let nativeConstraint else {
             throw GTKConstraintError.structuralConflict(.inactiveHandle)
         }
         let nextConstant = constant ?? semanticConstant
-        let nextStrength = strength ?? semanticStrength
-        let materialization = try _gtkConstraintMaterialize(
+        let materialization = try _gtkConstraintReplace(
             in: owner,
+            oldConstraint: nativeConstraint,
             target: target,
             targetAttribute: targetAttribute,
             relation: relation,
@@ -259,15 +379,11 @@ public final class GTKConstraintHandle {
             sourceAttribute: sourceAttribute,
             multiplier: multiplier,
             constant: nextConstant,
-            strength: nextStrength
+            strengthRequest: nextRequest
         )
-        guard ultra_gtk_constraint_remove(owner.widgetPointer, nativeConstraint) != 0 else {
-            ultra_gtk_constraint_remove(owner.widgetPointer, materialization.nativeConstraint)
-            throw GTKConstraintError.structuralConflict(.nativeOperationFailed)
-        }
         self.nativeAddress = UInt(bitPattern: materialization.nativeConstraint)
         self.semanticConstant = nextConstant
-        self.semanticStrength = nextStrength
+        self.strengthRequest = nextRequest
         self.strengthWasClamped = materialization.strength.wasClamped
     }
 
@@ -315,11 +431,8 @@ public enum GTKConstraint {
         constant: Double = 0,
         strength: Float = 1000
     ) throws -> GTKConstraintHandle {
-        guard let freeParent = parent as? GTKFreeView else {
-            throw GTKConstraintError.structuralConflict(.parentIsNotFreeContent)
-        }
-        return try install(
-            in: freeParent,
+        try installInView(
+            in: parent,
             target: target,
             targetAttribute: targetAttribute,
             relation: relation,
@@ -327,7 +440,32 @@ public enum GTKConstraint {
             sourceAttribute: sourceAttribute,
             multiplier: multiplier,
             constant: constant,
-            strength: strength
+            strengthRequest: .normalized(strength)
+        )
+    }
+
+    @discardableResult
+    public static func install(
+        in parent: GTKView,
+        target: GTKView,
+        targetAttribute: GTKConstraintAttribute,
+        relation: GTKConstraintRelation,
+        source: GTKView? = nil,
+        sourceAttribute: GTKConstraintAttribute = .none,
+        multiplier: Double = 1,
+        constant: Double = 0,
+        nativeStrength: GTKConstraintNativeStrength
+    ) throws -> GTKConstraintHandle {
+        try installInView(
+            in: parent,
+            target: target,
+            targetAttribute: targetAttribute,
+            relation: relation,
+            source: source,
+            sourceAttribute: sourceAttribute,
+            multiplier: multiplier,
+            constant: constant,
+            strengthRequest: .native(nativeStrength)
         )
     }
 
@@ -343,6 +481,82 @@ public enum GTKConstraint {
         constant: Double = 0,
         strength: Float = 1000
     ) throws -> GTKConstraintHandle {
+        try install(
+            in: parent,
+            target: target,
+            targetAttribute: targetAttribute,
+            relation: relation,
+            source: source,
+            sourceAttribute: sourceAttribute,
+            multiplier: multiplier,
+            constant: constant,
+            strengthRequest: .normalized(strength)
+        )
+    }
+
+    @discardableResult
+    public static func install(
+        in parent: GTKFreeView,
+        target: GTKView,
+        targetAttribute: GTKConstraintAttribute,
+        relation: GTKConstraintRelation,
+        source: GTKView? = nil,
+        sourceAttribute: GTKConstraintAttribute = .none,
+        multiplier: Double = 1,
+        constant: Double = 0,
+        nativeStrength: GTKConstraintNativeStrength
+    ) throws -> GTKConstraintHandle {
+        try install(
+            in: parent,
+            target: target,
+            targetAttribute: targetAttribute,
+            relation: relation,
+            source: source,
+            sourceAttribute: sourceAttribute,
+            multiplier: multiplier,
+            constant: constant,
+            strengthRequest: .native(nativeStrength)
+        )
+    }
+
+    private static func installInView(
+        in parent: GTKView,
+        target: GTKView,
+        targetAttribute: GTKConstraintAttribute,
+        relation: GTKConstraintRelation,
+        source: GTKView?,
+        sourceAttribute: GTKConstraintAttribute,
+        multiplier: Double,
+        constant: Double,
+        strengthRequest: _GTKConstraintStrengthRequest
+    ) throws -> GTKConstraintHandle {
+        guard let freeParent = parent as? GTKFreeView else {
+            throw GTKConstraintError.structuralConflict(.parentIsNotFreeContent)
+        }
+        return try install(
+            in: freeParent,
+            target: target,
+            targetAttribute: targetAttribute,
+            relation: relation,
+            source: source,
+            sourceAttribute: sourceAttribute,
+            multiplier: multiplier,
+            constant: constant,
+            strengthRequest: strengthRequest
+        )
+    }
+
+    private static func install(
+        in parent: GTKFreeView,
+        target: GTKView,
+        targetAttribute: GTKConstraintAttribute,
+        relation: GTKConstraintRelation,
+        source: GTKView?,
+        sourceAttribute: GTKConstraintAttribute,
+        multiplier: Double,
+        constant: Double,
+        strengthRequest: _GTKConstraintStrengthRequest
+    ) throws -> GTKConstraintHandle {
         guard ultra_gtk_is_constraint_view(parent.widgetPointer) != 0 else {
             throw GTKConstraintError.structuralConflict(.parentIsNotFreeContent)
         }
@@ -355,7 +569,7 @@ public enum GTKConstraint {
             sourceAttribute: sourceAttribute,
             multiplier: multiplier,
             constant: constant,
-            strength: strength
+            strengthRequest: strengthRequest
         )
         let handle = GTKConstraintHandle(
             owner: parent,
@@ -366,7 +580,7 @@ public enum GTKConstraint {
             sourceAttribute: sourceAttribute,
             multiplier: multiplier,
             constant: constant,
-            strength: strength,
+            strengthRequest: strengthRequest,
             materialization: materialization
         )
         parent.register(handle)

@@ -145,7 +145,7 @@ gboolean ultra_gtk_constraint_project_attribute(
     }
 }
 
-GtkConstraint *ultra_gtk_constraint_create(
+static GtkConstraint *ultra_gtk_constraint_new_detached(
     GtkWidget *parent,
     GtkWidget *target,
     int target_attribute,
@@ -174,43 +174,75 @@ GtkConstraint *ultra_gtk_constraint_create(
         return NULL;
     }
 
-    GtkLayoutManager *layout_manager = gtk_widget_get_layout_manager(parent);
-    GtkConstraint *constraint;
     if (source == NULL) {
-        constraint = gtk_constraint_new_constant(
+        return gtk_constraint_new_constant(
             target,
             (GtkConstraintAttribute)target_attribute,
             (GtkConstraintRelation)relation,
-            constant,
-            strength
-        );
-    } else {
-        constraint = gtk_constraint_new(
-            target,
-            (GtkConstraintAttribute)target_attribute,
-            (GtkConstraintRelation)relation,
-            source,
-            (GtkConstraintAttribute)source_attribute,
-            multiplier,
             constant,
             strength
         );
     }
+    return gtk_constraint_new(
+        target,
+        (GtkConstraintAttribute)target_attribute,
+        (GtkConstraintRelation)relation,
+        source,
+        (GtkConstraintAttribute)source_attribute,
+        multiplier,
+        constant,
+        strength
+    );
+}
+
+GtkConstraint *ultra_gtk_constraint_create(
+    GtkWidget *parent,
+    GtkWidget *target,
+    int target_attribute,
+    int relation,
+    GtkWidget *source,
+    int source_attribute,
+    double multiplier,
+    double constant,
+    int strength
+) {
+    GtkConstraint *constraint = ultra_gtk_constraint_new_detached(
+        parent,
+        target,
+        target_attribute,
+        relation,
+        source,
+        source_attribute,
+        multiplier,
+        constant,
+        strength
+    );
     if (constraint == NULL) {
         return NULL;
     }
 
     g_object_ref(constraint);
-    gtk_constraint_layout_add_constraint(GTK_CONSTRAINT_LAYOUT(layout_manager), constraint);
+    gtk_constraint_layout_add_constraint(GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent)), constraint);
     return constraint;
 }
 
-gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint) {
-    if (!ultra_gtk_is_constraint_view(parent) || constraint == NULL) {
-        return FALSE;
+static gboolean ultra_gtk_constraint_model_contains(GtkConstraintLayout *layout, GtkConstraint *constraint) {
+    GListModel *model = gtk_constraint_layout_observe_constraints(layout);
+    const guint count = g_list_model_get_n_items(model);
+    gboolean found = FALSE;
+    for (guint index = 0; index < count; index++) {
+        GtkConstraint *item = GTK_CONSTRAINT(g_list_model_get_item(model, index));
+        if (item == NULL) {
+            continue;
+        }
+        found = found || item == constraint;
+        g_object_unref(item);
     }
+    g_object_unref(model);
+    return found;
+}
 
-    GtkConstraintLayout *layout = GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent));
+static gboolean ultra_gtk_constraint_detach(GtkConstraintLayout *layout, GtkConstraint *constraint) {
     if (gtk_constraint_is_attached(constraint)) {
         gtk_constraint_layout_remove_constraint(layout, constraint);
         g_object_unref(constraint);
@@ -251,6 +283,58 @@ gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constrain
     g_ptr_array_free(constraints, TRUE);
     g_object_unref(constraint);
     return TRUE;
+}
+
+gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint) {
+    if (!ultra_gtk_is_constraint_view(parent) || constraint == NULL) {
+        return FALSE;
+    }
+
+    return ultra_gtk_constraint_detach(GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent)), constraint);
+}
+
+GtkConstraint *ultra_gtk_constraint_replace(
+    GtkWidget *parent,
+    GtkConstraint *old_constraint,
+    GtkWidget *target,
+    int target_attribute,
+    int relation,
+    GtkWidget *source,
+    int source_attribute,
+    double multiplier,
+    double constant,
+    int strength
+) {
+    if (old_constraint == NULL || !ultra_gtk_is_constraint_view(parent)) {
+        return NULL;
+    }
+
+    GtkConstraintLayout *layout = GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent));
+
+    GtkConstraint *replacement = ultra_gtk_constraint_new_detached(
+        parent,
+        target,
+        target_attribute,
+        relation,
+        source,
+        source_attribute,
+        multiplier,
+        constant,
+        strength
+    );
+    if (replacement == NULL) {
+        return NULL;
+    }
+
+    if (!ultra_gtk_constraint_model_contains(layout, old_constraint) ||
+        !ultra_gtk_constraint_detach(layout, old_constraint)) {
+        g_object_unref(replacement);
+        return NULL;
+    }
+
+    g_object_ref(replacement);
+    gtk_constraint_layout_add_constraint(layout, replacement);
+    return replacement;
 }
 
 void ultra_gtk_constraint_release(GtkConstraint *constraint) {

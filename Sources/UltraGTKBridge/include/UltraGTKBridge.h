@@ -49,6 +49,18 @@ GtkConstraint *ultra_gtk_constraint_create(
     int strength
 );
 gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint);
+GtkConstraint *ultra_gtk_constraint_replace(
+    GtkWidget *parent,
+    GtkConstraint *old_constraint,
+    GtkWidget *target,
+    int target_attribute,
+    int relation,
+    GtkWidget *source,
+    int source_attribute,
+    double multiplier,
+    double constant,
+    int strength
+);
 void ultra_gtk_constraint_release(GtkConstraint *constraint);
 int ultra_gtk_constraint_count(GtkWidget *parent);
 int ultra_gtk_constraint_get_target_attribute(GtkConstraint *constraint);

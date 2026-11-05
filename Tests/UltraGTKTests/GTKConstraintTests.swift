@@ -90,26 +90,31 @@ final class GTKConstraintTests: XCTestCase {
             let child = GTKLabel("child")
             parent.append(child)
 
+            // R01: legacy 750 is forwarded unclamped.
             let exact = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .width, relation: .equal, strength: 750)
             XCTAssertEqual(exact.nativeStrength, 750)
             XCTAssertFalse(exact.strengthWasClamped)
             exact.remove()
 
-            let required = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .height, relation: .equal, strength: 1000)
-            XCTAssertEqual(required.nativeStrength, 1000)
-            XCTAssertFalse(required.strengthWasClamped)
-            required.remove()
+            // R02: legacy 1000 is native MEDIUM (1000), never REQUIRED (1001001000).
+            let medium = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .height, relation: .equal, strength: 1000)
+            XCTAssertEqual(medium.nativeStrength, 1000)
+            XCTAssertNotEqual(medium.nativeStrength, Int(GTKConstraintNativeStrength.required.rawValue))
+            XCTAssertFalse(medium.strengthWasClamped)
+            medium.remove()
 
             let weak = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .width, relation: .equal, strength: 0.5)
             XCTAssertEqual(weak.nativeStrength, 1)
             XCTAssertTrue(weak.strengthWasClamped)
             weak.remove()
 
+            // R03: legacy 1500 clamps down to native MEDIUM.
             let high = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .width, relation: .equal, strength: 1500)
             XCTAssertEqual(high.nativeStrength, 1000)
             XCTAssertTrue(high.strengthWasClamped)
             high.remove()
 
+            // R22: invalid legacy strength input still fails closed.
             for invalid in [Float.nan, Float(0), -Float.infinity] {
                 do {
                     _ = try GTKConstraint.install(in: parent, target: child, targetAttribute: .width, relation: .equal, strength: invalid)
@@ -127,6 +132,7 @@ final class GTKConstraintTests: XCTestCase {
                 XCTAssertEqual(error as? GTKConstraintError, .structuralConflict(.invalidTargetAttribute))
             }
 
+            // R04: legacy +infinity clamps down to native MEDIUM.
             let positiveInfinity = try! GTKConstraint.install(in: parent, target: child, targetAttribute: .width, relation: .equal, strength: Float.infinity)
             XCTAssertEqual(positiveInfinity.nativeStrength, 1000)
             XCTAssertTrue(positiveInfinity.strengthWasClamped)
