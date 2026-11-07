@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.11`;
-- target `8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7`.
+- annotated `3.0.0-alpha.12`;
+- target `9f4fd0aee114e7594d59594e2a3f801fcf663151`.
 
 ## GTKBox lifecycle foundation
 
@@ -98,12 +98,35 @@ Published GTKSpinner release snapshot:
 - [x] Complete exactly one authoritative real-Wayland W01-W14 material execution: 14/14 PASS.
 - [x] Complete final independent implementation/integration audit CLEAN, A01-A21 = 21/21 PASS.
 - [x] Accept and locally commit the exact five-file candidate.
-- [ ] Complete final `3.0.0-alpha.12` release-snapshot audit including this release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.12`.
+- [x] Complete final `3.0.0-alpha.12` release-snapshot preparation and audit.
+- [x] Publish the accepted native-strength foundation in annotated `3.0.0-alpha.12`.
 
 Accepted GTKConstraint native-strength implementation commit:
 `627bfc06e762fe77763a6a880a2ca4694e30b6ca` — `🪚 Add native GTK constraint strengths`.
 
-This source tree does not by itself assert that `3.0.0-alpha.12` has been published. The annotated remote tag/ref is the authoritative publication fact.
+Published GTKConstraint native-strength release snapshot:
+`9f4fd0aee114e7594d59594e2a3f801fcf663151` — `📖 Prepare GTK constraint strength release`, tagged `3.0.0-alpha.12`.
+
+## GTKFreeView constraint measurement lifecycle correction
+
+- [x] Preserve post-order nested constraint-view measurement priming before first native window presentation.
+- [x] Prime the rooted constraint subtree after successful child add/remove and rooted constraint creation.
+- [x] Prove exact layout membership before constraint detach so foreign-layout removal is side-effect-free.
+- [x] Rebuild the mutated `GtkConstraintLayout` host and only constraint-layout ancestors after successful rooted replace/remove.
+- [x] Preserve native widget identity, child identity/parentage, and surviving native `GtkConstraint` pointers across rebuild.
+- [x] Preserve exact observer `GListModel`, snapshot item, and old/fresh manager ownership without persistent extra retains.
+- [x] Complete 25 rooted replacement cycles and 25 width install/remove cycles without drift.
+- [x] Complete Swift 6.3.3 full validation plus M01-M12, REQUIRED W01-W14, and G3 W01-W14 material gates.
+- [x] Complete Swift 6.4 full validation plus M01-M12, REQUIRED W01-W14, and G3 W01-W14 material gates on the same accepted bytes.
+- [x] Complete fresh final G3 integration W01-W14 14/14.
+- [x] Complete final independent implementation/evidence audit CLEAN, A01-A40 = 40/40 PASS.
+- [x] Integrate the exact accepted two-file candidate into canonical `main` as `1559541c40de12fab0ace96dd82ba9900815bf37`.
+- [ ] Complete final `3.0.0-alpha.13` release-snapshot validation and independent audit including this release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.13`.
+
+Accepted GTKFreeView lifecycle correction implementation commit:
+`1559541c40de12fab0ace96dd82ba9900815bf37` — `🛠 Fix GTK constraint measurement lifecycle`.
+
+This source tree does not by itself assert that `3.0.0-alpha.13` has been created, pushed, or published. The annotated remote tag/ref is the authoritative publication fact.
 
 No broad GTK support claim follows from this milestone alone.

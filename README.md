@@ -27,6 +27,9 @@ The generated M2 bindings and frozen provenance provide the selected GTK4 native
 - Legacy `strength: Float` remains the normalized/clamped `1...1000` surface; legacy `1000` remains native GTK `MEDIUM`, not `REQUIRED`.
 - `GTKConstraintNativeStrength` exposes the named GTK-native solver strengths exactly: `weak = 1`, `medium = 1000`, `strong = 1_000_000_000`, `required = 1_001_001_000`.
 - Constant/strength updates preserve the active normalized/native request mode. Native replacement is constructed detached, the old constraint is proven in the exact parent layout and detached, then the replacement is retained and attached; conflicting REQUIRED equalities are never attached simultaneously.
+- Nested rooted constraint views are primed post-order before first presentation and after successful rooted child/constraint lifecycle mutations so native natural-size measurement stays current.
+- Successful rooted constraint replacement/removal rebuilds the mutated constraint host and only constraint-layout ancestors with fresh `GtkConstraintLayout` managers while preserving the same native widgets, child parentage, and surviving native constraint pointers.
+- Foreign-layout constraint removal fails closed before detach, and observer/snapshot ownership remains balanced across manager rebuild.
 - UltraGTK remains the native owner; Ultra sits above it and UltraGTK has no reverse dependency on Ultra.
 
 ## GTKBox lifecycle and hierarchy safety
@@ -86,24 +89,22 @@ Ultra owns any future Linux `UActivityIndicator` product semantics above this na
 
 ## Release identity
 
-The authoritative published boundary is annotated tag `3.0.0-alpha.11` at commit `8c514b7fa82ed8bbe6ef2d1d94e73513f73cd2e7`.
+The authoritative published boundary is annotated tag `3.0.0-alpha.12` at commit `9f4fd0aee114e7594d59594e2a3f801fcf663151`.
 
-This source snapshot additionally includes the accepted GTK native constraint-strength foundation at commit `627bfc06e762fe77763a6a880a2ca4694e30b6ca` and is prepared for the intended next prerelease `3.0.0-alpha.12`. Source text alone does **not** assert that alpha.12 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
+This source snapshot additionally includes the accepted GTK constraint measurement lifecycle correction at commit `1559541c40de12fab0ace96dd82ba9900815bf37` and is prepared for the intended next prerelease `3.0.0-alpha.13`. Source text alone does **not** assert that alpha.13 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-For the GTK native constraint-strength foundation candidate:
+For the GTK constraint measurement lifecycle correction candidate:
 
-- Swift 6.3.3: the 18 ordinary focused constraint tests PASS plus one intentional material-gated skip; full UltraGTKTests retain 161 ordinary PASS plus the same sole material-gated skip; generator tests 74/74 PASS.
-- Swift 6.4.0: the same focused/full logical inventory and sole intentional material-gated skip; generator tests 74/74 PASS.
-- candidate-attributable compiler warnings: zero.
-- real logged-in Wayland validation: W01-W14 14/14 PASS in exactly one authoritative material execution.
-- true native GTK `REQUIRED = 1_001_001_000`: PASS before and after constant update.
-- same Swift handle across update, replacement native identity changes, and old native identity is absent from the live `GtkConstraintLayout` model after replacement: PASS.
-- actual native child allocation responds from width 80 to width 120 under the bounded `250 × 20 ms` polling contract: PASS.
-- candidate-attributable GTK/GLib/GDK warnings and criticals: zero through proven-live classic and structured diagnostic paths.
-- explicit remove/teardown returns constraint count to zero and detaches the child hierarchy cleanly: PASS.
-- final independent implementation/integration audit: CLEAN, A01-A21 = 21/21 PASS.
+- Swift 6.3.3: full UltraGTK suite executes 165 tests with 0 failures and 2 explicit material-gated skips; separate M01-M12 real-Wayland material is 12/12 PASS; REQUIRED W01-W14 and G3 W01-W14 are each 14/14 PASS.
+- Swift 6.4: the same 165-test / 0-failure / 2-material-skip full-suite shape and the same M01-M12, REQUIRED W01-W14, and G3 W01-W14 material gates PASS on byte-identical candidate source.
+- fresh final G3 integration: W01-W14 = 14/14 PASS on Swift 6.3.3 with no prior build artifact reuse.
+- rooted replacement stress: 25/25 PASS; width install/remove stress: 25/25 PASS.
+- candidate-attributable GTK/GLib/GDK warnings and criticals: zero through proven-live diagnostic routes.
+- static ownership review confirms exact observer-model release, snapshot-item transfer/cleanup, and old/fresh manager ownership; the runtime ownership witness corroborates the static proof.
+- public/header/generated/Swift-production/Package/module-map surfaces remain unchanged; the lifecycle correction stays bridge-private plus regression coverage.
+- final independent implementation/evidence audit: CLEAN, A01-A40 = 40/40 PASS.
 
 No broad GTK support claim follows from this narrow native-foundation milestone alone.
 
