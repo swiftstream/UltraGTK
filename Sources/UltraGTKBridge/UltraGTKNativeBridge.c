@@ -23,6 +23,28 @@ void ultra_gtk_widget_unref(GtkWidget *widget) { g_object_unref(widget); }
 gboolean ultra_gtk_is_constraint_view(GtkWidget *widget) {
     return widget != NULL && GTK_IS_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(widget));
 }
+
+static void ultra_gtk_constraint_prime_measure_postorder(GtkWidget *widget) {
+    if (widget == NULL) {
+        return;
+    }
+
+    for (GtkWidget *child = gtk_widget_get_first_child(widget);
+         child != NULL;
+         child = gtk_widget_get_next_sibling(child)) {
+        ultra_gtk_constraint_prime_measure_postorder(child);
+    }
+
+    if (!ultra_gtk_is_constraint_view(widget)) {
+        return;
+    }
+
+    int minimum = 0;
+    int natural = 0;
+    gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &minimum, &natural, NULL, NULL);
+    gtk_widget_measure(widget, GTK_ORIENTATION_VERTICAL, -1, &minimum, &natural, NULL, NULL);
+}
+
 void ultra_gtk_object_weak_ref(GObject *object, UltraGTKWeakNotify notify, gpointer data) { g_object_weak_ref(object, notify, data); }
 void ultra_gtk_box_append(GtkWidget *box, GtkWidget *child) { gtk_box_append(GTK_BOX(box), child); }
 void ultra_gtk_box_remove(GtkWidget *box, GtkWidget *child) { gtk_box_remove(GTK_BOX(box), child); }
@@ -35,7 +57,13 @@ gboolean ultra_gtk_constraint_view_add_child(GtkWidget *parent, GtkWidget *child
     }
 
     gtk_widget_set_parent(child, parent);
-    return gtk_widget_get_parent(child) == parent;
+    if (gtk_widget_get_parent(child) != parent) {
+        return FALSE;
+    }
+    if (gtk_widget_get_root(parent) != NULL) {
+        ultra_gtk_constraint_prime_measure_postorder(parent);
+    }
+    return TRUE;
 }
 
 gboolean ultra_gtk_constraint_view_remove_child(GtkWidget *parent, GtkWidget *child) {
@@ -47,7 +75,13 @@ gboolean ultra_gtk_constraint_view_remove_child(GtkWidget *parent, GtkWidget *ch
     }
 
     gtk_widget_unparent(child);
-    return gtk_widget_get_parent(child) == NULL;
+    if (gtk_widget_get_parent(child) != NULL) {
+        return FALSE;
+    }
+    if (gtk_widget_get_root(parent) != NULL) {
+        ultra_gtk_constraint_prime_measure_postorder(parent);
+    }
+    return TRUE;
 }
 
 static gboolean ultra_gtk_constraint_view_contains(GtkWidget *parent, GtkWidget *widget) {
@@ -223,6 +257,9 @@ GtkConstraint *ultra_gtk_constraint_create(
 
     g_object_ref(constraint);
     gtk_constraint_layout_add_constraint(GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent)), constraint);
+    if (gtk_widget_get_root(parent) != NULL) {
+        ultra_gtk_constraint_prime_measure_postorder(parent);
+    }
     return constraint;
 }
 
@@ -243,6 +280,10 @@ static gboolean ultra_gtk_constraint_model_contains(GtkConstraintLayout *layout,
 }
 
 static gboolean ultra_gtk_constraint_detach(GtkConstraintLayout *layout, GtkConstraint *constraint) {
+    if (!ultra_gtk_constraint_model_contains(layout, constraint)) {
+        return FALSE;
+    }
+
     if (gtk_constraint_is_attached(constraint)) {
         gtk_constraint_layout_remove_constraint(layout, constraint);
         g_object_unref(constraint);
@@ -285,12 +326,78 @@ static gboolean ultra_gtk_constraint_detach(GtkConstraintLayout *layout, GtkCons
     return TRUE;
 }
 
+static void ultra_gtk_constraint_rebuild_host(GtkWidget *host) {
+    if (!ultra_gtk_is_constraint_view(host)) {
+        return;
+    }
+
+    GtkConstraintLayout *old_layout = GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(host));
+
+    GListModel *model = gtk_constraint_layout_observe_constraints(old_layout);
+    const guint count = g_list_model_get_n_items(model);
+
+    GtkConstraint **items = count > 0 ? g_new(GtkConstraint *, count) : NULL;
+    if (count > 0 && items == NULL) {
+        g_object_unref(model);
+        return;
+    }
+
+    guint kept = 0;
+    for (guint index = 0; index < count; index++) {
+        GtkConstraint *item = GTK_CONSTRAINT(g_list_model_get_item(model, index));
+        if (item == NULL) {
+            continue;
+        }
+        items[kept++] = item;
+    }
+
+    g_object_unref(model);
+
+    GtkLayoutManager *fresh_layout = gtk_constraint_layout_new();
+    if (fresh_layout == NULL) {
+        for (guint index = 0; index < kept; index++) {
+            g_object_unref(items[index]);
+        }
+        g_free(items);
+        return;
+    }
+
+    gtk_constraint_layout_remove_all_constraints(old_layout);
+    gtk_widget_set_layout_manager(host, fresh_layout);
+
+    for (guint index = 0; index < kept; index++) {
+        gtk_constraint_layout_add_constraint(GTK_CONSTRAINT_LAYOUT(fresh_layout), items[index]);
+    }
+
+    g_free(items);
+}
+
+static void ultra_gtk_constraint_rebuild_manager_chain(GtkWidget *mutated_host) {
+    ultra_gtk_constraint_rebuild_host(mutated_host);
+
+    for (GtkWidget *ancestor = gtk_widget_get_parent(mutated_host);
+         ancestor != NULL;
+         ancestor = gtk_widget_get_parent(ancestor)) {
+        if (ultra_gtk_is_constraint_view(ancestor)) {
+            ultra_gtk_constraint_rebuild_host(ancestor);
+        }
+    }
+}
+
 gboolean ultra_gtk_constraint_remove(GtkWidget *parent, GtkConstraint *constraint) {
     if (!ultra_gtk_is_constraint_view(parent) || constraint == NULL) {
         return FALSE;
     }
 
-    return ultra_gtk_constraint_detach(GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent)), constraint);
+    const gboolean detached = ultra_gtk_constraint_detach(
+        GTK_CONSTRAINT_LAYOUT(gtk_widget_get_layout_manager(parent)),
+        constraint
+    );
+    if (detached && gtk_widget_get_root(parent) != NULL) {
+        ultra_gtk_constraint_rebuild_manager_chain(parent);
+        ultra_gtk_constraint_prime_measure_postorder(parent);
+    }
+    return detached;
 }
 
 GtkConstraint *ultra_gtk_constraint_replace(
@@ -334,6 +441,10 @@ GtkConstraint *ultra_gtk_constraint_replace(
 
     g_object_ref(replacement);
     gtk_constraint_layout_add_constraint(layout, replacement);
+    if (gtk_widget_get_root(parent) != NULL) {
+        ultra_gtk_constraint_rebuild_manager_chain(parent);
+        ultra_gtk_constraint_prime_measure_postorder(parent);
+    }
     return replacement;
 }
 
@@ -395,7 +506,13 @@ const char *ultra_gtk_window_get_title(GtkWidget *window) { return gtk_window_ge
 void ultra_gtk_window_set_title(GtkWidget *window, const char *title) { gtk_window_set_title(GTK_WINDOW(window), title); }
 void ultra_gtk_window_set_default_size(GtkWidget *window, int width, int height) { gtk_window_set_default_size(GTK_WINDOW(window), width, height); }
 void ultra_gtk_window_set_child(GtkWidget *window, GtkWidget *child) { gtk_window_set_child(GTK_WINDOW(window), child); }
-void ultra_gtk_window_present(GtkWidget *window) { gtk_window_present(GTK_WINDOW(window)); }
+void ultra_gtk_window_present(GtkWidget *window) {
+    GtkWidget *child = gtk_window_get_child(GTK_WINDOW(window));
+    if (child != NULL) {
+        ultra_gtk_constraint_prime_measure_postorder(child);
+    }
+    gtk_window_present(GTK_WINDOW(window));
+}
 gulong ultra_gtk_application_connect_activate(GtkApplication *application, UltraGTKApplicationActivateCallback callback, gpointer data) { return g_signal_connect(application, "activate", G_CALLBACK(callback), data); }
 void ultra_gtk_application_disconnect_activate(GtkApplication *application, gulong handler_id) { if (handler_id != 0) { g_signal_handler_disconnect(application, handler_id); } }
 int ultra_gtk_application_run(GtkApplication *application) { return g_application_run(G_APPLICATION(application), 0, NULL); }
