@@ -517,3 +517,107 @@ gulong ultra_gtk_application_connect_activate(GtkApplication *application, Ultra
 void ultra_gtk_application_disconnect_activate(GtkApplication *application, gulong handler_id) { if (handler_id != 0) { g_signal_handler_disconnect(application, handler_id); } }
 int ultra_gtk_application_run(GtkApplication *application) { return g_application_run(G_APPLICATION(application), 0, NULL); }
 void ultra_gtk_application_quit(GtkApplication *application) { g_application_quit(G_APPLICATION(application)); }
+
+/* Image foundation ownership ledger.
+ *
+ * One attempt owns exactly one GFile, observes at most one GError and exports at most one
+ * owned GdkTexture. Every exit route passes through `ultra_gtk_texture_load_cleanup`, so no
+ * early return can bypass a release.
+ */
+static char *ultra_gtk_texture_load_cleanup(GFile *file, GError *error, gpointer texture, char *message) {
+    if (file != NULL) {
+        g_object_unref(file);
+    }
+    if (error != NULL) {
+        g_error_free(error);
+    }
+    if (texture != NULL && message != NULL) {
+        /* A successful decode must not carry an error message. */
+        g_free(message);
+        message = NULL;
+    }
+    return message;
+}
+
+gpointer ultra_gtk_texture_new_from_local_file(const char *path, char **out_error_message) {
+    GFile *file = NULL;
+    GError *error = NULL;
+    gpointer texture = NULL;
+    char *message = NULL;
+
+    if (out_error_message == NULL) {
+        return NULL;
+    }
+    *out_error_message = NULL;
+
+    if (path == NULL || path[0] == '\0') {
+        message = g_strdup("no trusted local file path was supplied");
+        *out_error_message = ultra_gtk_texture_load_cleanup(file, error, texture, message);
+        return NULL;
+    }
+
+    file = g_file_new_for_path(path);
+    if (file == NULL) {
+        message = g_strdup("GFile construction failed");
+        *out_error_message = ultra_gtk_texture_load_cleanup(file, error, texture, message);
+        return NULL;
+    }
+
+    texture = gdk_texture_new_from_file(file, &error);
+    if (texture == NULL) {
+        /* Copy the message while the GError is still alive; it is freed in the epilogue. */
+        message = g_strdup(error != NULL ? error->message : "local image decode failed");
+    }
+
+    *out_error_message = ultra_gtk_texture_load_cleanup(file, error, texture, message);
+    return texture;
+}
+
+void ultra_gtk_free_string(char *value) {
+    if (value != NULL) {
+        g_free(value);
+    }
+}
+
+int ultra_gtk_texture_get_width(gpointer texture) {
+    return texture == NULL ? 0 : gdk_texture_get_width(GDK_TEXTURE(texture));
+}
+
+int ultra_gtk_texture_get_height(gpointer texture) {
+    return texture == NULL ? 0 : gdk_texture_get_height(GDK_TEXTURE(texture));
+}
+
+GtkWidget *ultra_gtk_picture_new(void) { return gtk_picture_new(); }
+
+void ultra_gtk_picture_set_paintable(GtkWidget *picture, gpointer paintable) {
+    gtk_picture_set_paintable(GTK_PICTURE(picture), GDK_PAINTABLE(paintable));
+}
+
+gpointer ultra_gtk_picture_get_paintable(GtkWidget *picture) {
+    GdkPaintable *paintable = gtk_picture_get_paintable(GTK_PICTURE(picture));
+    return paintable == NULL ? NULL : G_OBJECT(paintable);
+}
+
+void ultra_gtk_picture_set_content_fit(GtkWidget *picture, int content_fit) {
+#if GTK_CHECK_VERSION(4,8,0)
+    gtk_picture_set_content_fit(GTK_PICTURE(picture), content_fit == 0 ? GTK_CONTENT_FIT_FILL : GTK_CONTENT_FIT_CONTAIN);
+#else
+    gtk_picture_set_keep_aspect_ratio(GTK_PICTURE(picture), content_fit == 0 ? FALSE : TRUE);
+#endif
+}
+
+int ultra_gtk_picture_get_content_fit(GtkWidget *picture) {
+#if GTK_CHECK_VERSION(4,8,0)
+    return gtk_picture_get_content_fit(GTK_PICTURE(picture)) == GTK_CONTENT_FIT_CONTAIN ? 1 : 0;
+#else
+    return gtk_picture_get_keep_aspect_ratio(GTK_PICTURE(picture)) != FALSE ? 1 : 0;
+#endif
+}
+
+void ultra_gtk_picture_set_can_shrink(GtkWidget *picture, gboolean can_shrink) {
+    gtk_picture_set_can_shrink(GTK_PICTURE(picture), can_shrink);
+}
+
+gboolean ultra_gtk_picture_get_can_shrink(GtkWidget *picture) {
+    return gtk_picture_get_can_shrink(GTK_PICTURE(picture));
+}

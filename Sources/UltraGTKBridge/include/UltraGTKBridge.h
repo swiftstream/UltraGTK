@@ -88,4 +88,16 @@ void ultra_gtk_application_disconnect_activate(GtkApplication *application, gulo
 int ultra_gtk_application_run(GtkApplication *application);
 void ultra_gtk_application_quit(GtkApplication *application);
 
+gpointer ultra_gtk_texture_new_from_local_file(const char *path, char **out_error_message);
+void ultra_gtk_free_string(char *value);
+int ultra_gtk_texture_get_width(gpointer texture);
+int ultra_gtk_texture_get_height(gpointer texture);
+GtkWidget *ultra_gtk_picture_new(void);
+void ultra_gtk_picture_set_paintable(GtkWidget *picture, gpointer paintable);
+gpointer ultra_gtk_picture_get_paintable(GtkWidget *picture);
+void ultra_gtk_picture_set_content_fit(GtkWidget *picture, int content_fit);
+int ultra_gtk_picture_get_content_fit(GtkWidget *picture);
+void ultra_gtk_picture_set_can_shrink(GtkWidget *picture, gboolean can_shrink);
+gboolean ultra_gtk_picture_get_can_shrink(GtkWidget *picture);
+
 #endif
