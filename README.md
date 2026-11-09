@@ -14,7 +14,7 @@ Ultra
 application
 ```
 
-`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, and `GTKWindow` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`.
+`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, `GTKWindow`, and `GTKPicture` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`. `GTKTexture` completes the image foundation as an immutable, thread-safe `GdkTexture` wrapper boundary.
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
@@ -87,24 +87,41 @@ The accepted activity-indicator substrate provides a public native `GTKSpinner` 
 
 Ultra owns any future Linux `UActivityIndicator` product semantics above this native foundation.
 
+## GTK image foundation
+
+The accepted GTK image foundation provides a narrow native image substrate without moving product-level image semantics into UltraGTK.
+
+- `GTKTexture` loads from a trusted local file path only;
+- `GTKTexture` wraps an immutable, thread-safe `GdkTexture` payload behind a no-mutation wrapper boundary and exposes native width/height truth;
+- `GTKPicture` is a `GTKView` subclass backed by one authoritative `GtkPicture`;
+- an assigned `GTKPicture.texture` retains the exact `GTKTexture` Swift wrapper identity, and the underlying native paintable identity corresponds to the exact assigned texture;
+- the `GtkPicture` native identity remains stable across payload replacement, and setting `nil` clears the payload with ownership semantics that remain native-first;
+- content fit is limited to `fill` and `contain`;
+- GTK >=4.8 uses the native `GtkContentFit` path and GTK <4.8 uses the legacy keep-aspect-ratio compatibility path;
+- `canShrink` is supported;
+- natural measurement follows the assigned texture dimensions and updates on replacement.
+
+Generic `GdkPaintable` API, network loading, `Data` loading, GResource loading, animation loading, tint/template semantics, aspectFill/cover semantics, clipping policy, and product-level `UImage` semantics are not provided by this foundation.
+
 ## Release identity
 
-The authoritative published boundary is annotated tag `3.0.0-alpha.12` at commit `9f4fd0aee114e7594d59594e2a3f801fcf663151`.
+The authoritative published boundary is annotated tag `3.0.0-alpha.13` at commit `ecc9f4de0a6cf29fc75f722187206f5998ed8b94`.
 
-This source snapshot additionally includes the accepted GTK constraint measurement lifecycle correction at commit `1559541c40de12fab0ace96dd82ba9900815bf37` and is prepared for the intended next prerelease `3.0.0-alpha.13`. Source text alone does **not** assert that alpha.13 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
+This source snapshot additionally includes the accepted GTK image foundation at commit `2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041` and is prepared for the intended next prerelease `3.0.0-alpha.14`. Source text alone does **not** assert that alpha.14 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-For the GTK constraint measurement lifecycle correction candidate:
+For the accepted GTK image foundation candidate:
 
-- Swift 6.3.3: full UltraGTK suite executes 165 tests with 0 failures and 2 explicit material-gated skips; separate M01-M12 real-Wayland material is 12/12 PASS; REQUIRED W01-W14 and G3 W01-W14 are each 14/14 PASS.
-- Swift 6.4: the same 165-test / 0-failure / 2-material-skip full-suite shape and the same M01-M12, REQUIRED W01-W14, and G3 W01-W14 material gates PASS on byte-identical candidate source.
-- fresh final G3 integration: W01-W14 = 14/14 PASS on Swift 6.3.3 with no prior build artifact reuse.
-- rooted replacement stress: 25/25 PASS; width install/remove stress: 25/25 PASS.
-- candidate-attributable GTK/GLib/GDK warnings and criticals: zero through proven-live diagnostic routes.
-- static ownership review confirms exact observer-model release, snapshot-item transfer/cleanup, and old/fresh manager ownership; the runtime ownership witness corroborates the static proof.
-- public/header/generated/Swift-production/Package/module-map surfaces remain unchanged; the lifecycle correction stays bridge-private plus regression coverage.
-- final independent implementation/evidence audit: CLEAN, A01-A40 = 40/40 PASS.
+- UGT01-UGT32: 32/32 PASS.
+- Swift 6.3.3: 27 focused tests, 192 full-suite tests, 0 failures.
+- Swift 6.4: 27 focused tests, 192 full-suite tests, 0 failures on the same accepted bytes.
+- candidate-attributable compiler warnings: 0; bridge warnings: 0.
+- GTK <4.8 actual branch selection: PASS.
+- real Wayland foundation: PASS, with candidate diagnostics before liveness: 0.
+- independent final implementation/evidence audit: CLEAN.
+
+The previously published GTK constraint measurement lifecycle correction retains its own historical validation boundary at `3.0.0-alpha.13`.
 
 No broad GTK support claim follows from this narrow native-foundation milestone alone.
 

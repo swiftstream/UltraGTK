@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.12`;
-- target `9f4fd0aee114e7594d59594e2a3f801fcf663151`.
+- annotated `3.0.0-alpha.13`;
+- target `ecc9f4de0a6cf29fc75f722187206f5998ed8b94`.
 
 ## GTKBox lifecycle foundation
 
@@ -121,12 +121,40 @@ Published GTKConstraint native-strength release snapshot:
 - [x] Complete fresh final G3 integration W01-W14 14/14.
 - [x] Complete final independent implementation/evidence audit CLEAN, A01-A40 = 40/40 PASS.
 - [x] Integrate the exact accepted two-file candidate into canonical `main` as `1559541c40de12fab0ace96dd82ba9900815bf37`.
-- [ ] Complete final `3.0.0-alpha.13` release-snapshot validation and independent audit including this release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.13`.
+- [x] Complete final `3.0.0-alpha.13` release-snapshot validation and independent audit including this release documentation.
+- [x] Pass explicit remote publication gates for `3.0.0-alpha.13`.
 
 Accepted GTKFreeView lifecycle correction implementation commit:
 `1559541c40de12fab0ace96dd82ba9900815bf37` — `🛠 Fix GTK constraint measurement lifecycle`.
 
-This source tree does not by itself assert that `3.0.0-alpha.13` has been created, pushed, or published. The annotated remote tag/ref is the authoritative publication fact.
+Published GTKFreeView lifecycle correction release snapshot:
+`ecc9f4de0a6cf29fc75f722187206f5998ed8b94` — `📖 Prepare GTK constraint measurement release`, tagged `3.0.0-alpha.13`.
 
 No broad GTK support claim follows from this milestone alone.
+
+## GTK image foundation
+
+- [x] Add public `GTKTexture` loading from a trusted local file path only.
+- [x] Keep `GTKTexture` an immutable/thread-safe `GdkTexture` wrapper boundary with no mutation surface and native width/height truth.
+- [x] Add `GTKPicture: GTKView` backed by one authoritative `GtkPicture` that retains the exact assigned `GTKTexture` Swift wrapper identity.
+- [x] Keep the underlying native paintable identity bound to the exact assigned texture and the `GtkPicture` native identity stable through payload replacement.
+- [x] Limit content fit to `fill` and `contain`: native `GtkContentFit` on GTK >=4.8, legacy keep-aspect-ratio branch on GTK <4.8.
+- [x] Support `canShrink`; natural measurement follows texture dimensions and replacement.
+- [x] Keep generic `GdkPaintable` API, network/URL/`Data`/GResource/animation loading, and product-level `UImage` semantics out of UltraGTK.
+- [x] Complete UGT01-UGT32 validation: 32/32 PASS.
+- [x] Complete GTK <4.8 actual branch-selection validation: PASS.
+- [x] Complete Swift 6.3.3 validation: 27 focused, 192 full, 0 failures.
+- [x] Complete Swift 6.4 validation on the same accepted bytes: 27 focused, 192 full, 0 failures.
+- [x] Keep candidate-attributable compiler warnings at 0 and bridge warnings at 0.
+- [x] Complete real Wayland foundation acceptance: PASS, with candidate diagnostics before liveness = 0.
+- [x] Complete independent final Sol implementation/evidence audit: CLEAN.
+- [x] Land the exact accepted five-file candidate into canonical `main` as `2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041`.
+- [ ] Complete final `3.0.0-alpha.14` release-snapshot validation and independent audit including this release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.14`.
+
+Accepted GTK image foundation implementation commit:
+`2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041` — `🪚 Add GTK image foundation`.
+
+This source tree does not by itself assert that `3.0.0-alpha.14` has been created, pushed, or published; implementation accepted/landed is distinct from prerelease published. The annotated remote tag/ref is the authoritative publication fact.
+
+No broad GTK image-support claim follows from this milestone alone.
