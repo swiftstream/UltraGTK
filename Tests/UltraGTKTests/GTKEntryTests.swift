@@ -30,6 +30,23 @@ private let gtkEntryLogHandler: GLogFunc = { _, level, _, userData in
     }
 }
 
+private final class GTKEntryVisibilityDiagnosticCounter {
+    var warnings = 0
+    var criticals = 0
+}
+
+private let gtkEntryVisibilityLogHandler: GLogFunc = { _, level, _, userData in
+    guard let userData else { return }
+    let counter = Unmanaged<GTKEntryVisibilityDiagnosticCounter>
+        .fromOpaque(userData)
+        .takeUnretainedValue()
+    if level.rawValue & G_LOG_LEVEL_CRITICAL.rawValue != 0 {
+        counter.criticals += 1
+    } else if level.rawValue & G_LOG_LEVEL_WARNING.rawValue != 0 {
+        counter.warnings += 1
+    }
+}
+
 final class GTKEntryTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -208,5 +225,65 @@ final class GTKEntryTests: XCTestCase {
 
         g_log_remove_handler("Gtk", handlerID)
         XCTAssertEqual(criticals.count, 0)
+    }
+
+    @MainActor
+    private func nativeVisibility(of entry: GTKEntry) -> Bool {
+        entry.withNativeWidget { pointer in
+            gtk_entry_get_visibility(
+                UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: GtkEntry.self)
+            ) != 0
+        }
+    }
+
+    @MainActor
+    func testDefaultTextVisibilityIsTrueAndAgreesWithNativeGetter() {
+        let entry = GTKEntry()
+        XCTAssertTrue(entry.isTextVisible)
+        XCTAssertTrue(nativeVisibility(of: entry))
+    }
+
+    @MainActor
+    func testTextVisibilityRoundTripsAgreeWithNativeGetterAndPreservePointerAndText() {
+        let entry = GTKEntry()
+        let value = "Привет, 世界 — e\u{301} 👩🏽‍🚀"
+        entry.text = value
+        let before = entry.withNativeWidget { $0 }
+
+        entry.isTextVisible = false
+        XCTAssertFalse(entry.isTextVisible)
+        XCTAssertFalse(nativeVisibility(of: entry))
+        XCTAssertEqual(entry.withNativeWidget { $0 }, before)
+        XCTAssertEqual(entry.text, value)
+
+        entry.isTextVisible = true
+        XCTAssertTrue(entry.isTextVisible)
+        XCTAssertTrue(nativeVisibility(of: entry))
+        XCTAssertEqual(entry.withNativeWidget { $0 }, before)
+        XCTAssertEqual(entry.text, value)
+    }
+
+    @MainActor
+    func testTextVisibilityTransitionsProduceNoCandidateDiagnostics() {
+        let diagnostics = GTKEntryVisibilityDiagnosticCounter()
+        let handlerID = g_log_set_handler(
+            "Gtk",
+            GLogLevelFlags(
+                rawValue: G_LOG_LEVEL_WARNING.rawValue | G_LOG_LEVEL_CRITICAL.rawValue
+            ),
+            gtkEntryVisibilityLogHandler,
+            Unmanaged.passUnretained(diagnostics).toOpaque()
+        )
+
+        let entry = GTKEntry()
+        entry.text = "visibility-diagnostics"
+        entry.isTextVisible = false
+        XCTAssertFalse(entry.isTextVisible)
+        entry.isTextVisible = true
+        XCTAssertTrue(entry.isTextVisible)
+
+        g_log_remove_handler("Gtk", handlerID)
+        XCTAssertEqual(diagnostics.warnings, 0)
+        XCTAssertEqual(diagnostics.criticals, 0)
     }
 }

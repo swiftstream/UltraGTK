@@ -172,6 +172,19 @@ open class GTKEntry: GTKView {
             }
         }
     }
+
+    // Same-address typed view of the one native GtkEntry this wrapper already owns;
+    // it must never create, retain or store a second native reference.
+    private var entryPointer: UnsafeMutablePointer<GtkEntry> {
+        rawPointer.assumingMemoryBound(to: GtkEntry.self)
+    }
+
+    /// Native GtkEntry text visibility: true shows ordinary contents,
+    /// false enables the native secure/password display. Not widget visibility.
+    public var isTextVisible: Bool {
+        get { gtk_entry_get_visibility(entryPointer) != 0 }
+        set { gtk_entry_set_visibility(entryPointer, newValue ? 1 : 0) }
+    }
 }
 
 public enum GTKBoxOrientation: Sendable { case horizontal, vertical }
