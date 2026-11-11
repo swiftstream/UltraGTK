@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.13`;
-- target `ecc9f4de0a6cf29fc75f722187206f5998ed8b94`.
+- annotated `3.0.0-alpha.14`;
+- target `8a819a1a23c9b964da4eceeca4aa82abe0a36d16`.
 
 ## GTKBox lifecycle foundation
 
@@ -149,12 +149,34 @@ No broad GTK support claim follows from this milestone alone.
 - [x] Complete real Wayland foundation acceptance: PASS, with candidate diagnostics before liveness = 0.
 - [x] Complete independent final Sol implementation/evidence audit: CLEAN.
 - [x] Land the exact accepted five-file candidate into canonical `main` as `2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041`.
-- [ ] Complete final `3.0.0-alpha.14` release-snapshot validation and independent audit including this release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.14`.
+- [x] Complete final `3.0.0-alpha.14` release-snapshot validation and independent audit including release documentation.
+- [x] Pass explicit remote publication gates for `3.0.0-alpha.14`.
 
 Accepted GTK image foundation implementation commit:
 `2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041` — `🪚 Add GTK image foundation`.
 
-This source tree does not by itself assert that `3.0.0-alpha.14` has been created, pushed, or published; implementation accepted/landed is distinct from prerelease published. The annotated remote tag/ref is the authoritative publication fact.
+Published GTK image foundation release snapshot:
+`8a819a1a23c9b964da4eceeca4aa82abe0a36d16` — `📖 Prepare GTK image foundation release`, tagged `3.0.0-alpha.14`.
 
 No broad GTK image-support claim follows from this milestone alone.
+
+## GTKEntry secure text visibility prerequisite
+
+- [x] Add public `GTKEntry.isTextVisible: Bool` over the same authoritative native `GtkEntry`.
+- [x] Map directly to native entry visibility without shadow state, a second GtkEntry, ownership/refcount mutation, signal, State binding, layout behavior, or password-management policy.
+- [x] Preserve existing `GTKEntry.text`, embedded-NUL rejection, native pointer identity, and owned/borrowed/floating finalization semantics.
+- [x] Complete P01-P10: 10/10 PASS.
+- [x] Complete Swift 6.3.3 validation: focused 15/15, full 195/195, 0 failures, with the two historical Wayland material-gate skips unchanged.
+- [x] Complete Swift 6.4 validation on the same accepted bytes: focused 15/15, full 195/195, 0 failures, with the same two historical skips.
+- [x] Keep candidate-attributable compiler warnings at 0 and candidate-attributable Gtk/GLib diagnostics at 0.
+- [x] Complete independent final implementation/evidence audit: CLEAN, A01-A30 = 30/30 PASS.
+- [x] Commit the exact accepted two-file candidate as `cb3ee456326868a84c75ad49ad5790fb100b830f`.
+- [ ] Complete final `3.0.0-alpha.15` release-snapshot validation and independent audit including this release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.15`.
+
+Accepted GTKEntry secure text visibility implementation commit:
+`cb3ee456326868a84c75ad49ad5790fb100b830f` — `🪚 Add GTK entry text visibility`.
+
+This source tree does not by itself assert that `3.0.0-alpha.15` has been created, pushed, or published. The annotated remote tag/ref remains the authoritative publication fact.
+
+No product-level `USecureTextField` support claim follows from this native prerequisite alone.

@@ -55,9 +55,13 @@ The published text-input foundation provides a public native `GTKEntry` wrapper 
 - owned, borrowed, and floating native adoption paths preserve same-object identity and explicit ownership provenance;
 - `text` round-trips NUL-free Unicode through GTK editable text APIs;
 - embedded U+0000 is rejected before C-string/native mutation;
+- `isTextVisible` maps directly to the native GtkEntry text-visibility getter/setter on the same native object; `false` selects native secure/password presentation and `true` restores ordinary visible text;
+- changing `isTextVisible` does not introduce shadow state, a second native object, ownership/refcount mutation, signal/State binding, layout behavior, or password-storage policy;
 - `GTKSignalConnection.connectChanged` binds editable change delivery to `GTKMainActorRuntime`;
 - explicit disconnect is idempotent and prevents later delivery according to the accepted signal-lifecycle model;
 - generated handles remain implementation detail and are not exposed through the public wrapper API.
+
+Product-level `USecureTextField`, shared secure-entry semantics, and any higher-level echo policy remain above UltraGTK.
 
 ## GTK scrolling foundation
 
@@ -89,7 +93,7 @@ Ultra owns any future Linux `UActivityIndicator` product semantics above this na
 
 ## GTK image foundation
 
-The accepted GTK image foundation provides a narrow native image substrate without moving product-level image semantics into UltraGTK.
+The published GTK image foundation provides a narrow native image substrate without moving product-level image semantics into UltraGTK.
 
 - `GTKTexture` loads from a trusted local file path only;
 - `GTKTexture` wraps an immutable, thread-safe `GdkTexture` payload behind a no-mutation wrapper boundary and exposes native width/height truth;
@@ -105,24 +109,24 @@ Generic `GdkPaintable` API, network loading, `Data` loading, GResource loading, 
 
 ## Release identity
 
-The authoritative published boundary is annotated tag `3.0.0-alpha.13` at commit `ecc9f4de0a6cf29fc75f722187206f5998ed8b94`.
+The authoritative published boundary is annotated tag `3.0.0-alpha.14` at commit `8a819a1a23c9b964da4eceeca4aa82abe0a36d16`.
 
-This source snapshot additionally includes the accepted GTK image foundation at commit `2a5a9f7fce451d69e0af9f5ac1a773c82e6a6041` and is prepared for the intended next prerelease `3.0.0-alpha.14`. Source text alone does **not** assert that alpha.14 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
+This source snapshot additionally includes the accepted `GTKEntry.isTextVisible` native prerequisite at commit `cb3ee456326868a84c75ad49ad5790fb100b830f` and is prepared for the intended next prerelease `3.0.0-alpha.15`. Source text alone does **not** assert that alpha.15 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
 
 ## Validation boundary
 
-For the accepted GTK image foundation candidate:
+For the accepted GTKEntry secure-text-visibility candidate:
 
-- UGT01-UGT32: 32/32 PASS.
-- Swift 6.3.3: 27 focused tests, 192 full-suite tests, 0 failures.
-- Swift 6.4: 27 focused tests, 192 full-suite tests, 0 failures on the same accepted bytes.
-- candidate-attributable compiler warnings: 0; bridge warnings: 0.
-- GTK <4.8 actual branch selection: PASS.
-- real Wayland foundation: PASS, with candidate diagnostics before liveness: 0.
-- independent final implementation/evidence audit: CLEAN.
+- P01-P10: 10/10 PASS.
+- Swift 6.3.3: 15 focused tests, 195 full-suite tests, 0 failures; the two historical Wayland material-gate tests remain skipped by their existing gates.
+- Swift 6.4: 15 focused tests, 195 full-suite tests, 0 failures on the same accepted bytes; the same two historical skips remain unchanged.
+- candidate-attributable compiler warnings: 0.
+- candidate-attributable Gtk/GLib warnings or criticals: 0.
+- no prerequisite-specific real-Wayland material execution is required for this synchronous native GtkEntry property.
+- independent final implementation/evidence audit: CLEAN, A01-A30 = 30/30 PASS.
 
-The previously published GTK constraint measurement lifecycle correction retains its own historical validation boundary at `3.0.0-alpha.13`.
+The published GTK image foundation retains its accepted release boundary at `3.0.0-alpha.14`.
 
-No broad GTK support claim follows from this narrow native-foundation milestone alone.
+No product-level `USecureTextField` support claim follows from this narrow native-foundation prerequisite alone.
 
 Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
