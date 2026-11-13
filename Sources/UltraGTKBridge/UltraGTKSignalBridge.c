@@ -277,6 +277,17 @@ ultra_gtk_signal_value_changed_thunk(
     ultra_gtk_signal_invoke(user_data);
 }
 
+static void
+ultra_gtk_signal_notify_active_thunk(
+    GtkSwitch *toggle,
+    GParamSpec *pspec,
+    gpointer user_data
+) {
+    (void)toggle;
+    (void)pspec;
+    ultra_gtk_signal_invoke(user_data);
+}
+
 static UltraGTKSignalConnectionState *
 ultra_gtk_signal_connect_common(
     gpointer emitter,
@@ -498,6 +509,25 @@ ultra_gtk_signal_connect_value_changed(
         adjustment,
         "value-changed",
         G_CALLBACK(ultra_gtk_signal_value_changed_thunk),
+        callback,
+        context,
+        context_destroy,
+        diagnostics
+    );
+}
+
+UltraGTKSignalConnectionState *
+ultra_gtk_signal_connect_notify_active(
+    GtkSwitch *toggle,
+    UltraGTKSignalSemanticCallback callback,
+    gpointer context,
+    UltraGTKSignalContextDestroy context_destroy,
+    UltraGTKSignalDiagnostics *diagnostics
+) {
+    return ultra_gtk_signal_connect_common(
+        toggle,
+        "notify::active",
+        G_CALLBACK(ultra_gtk_signal_notify_active_thunk),
         callback,
         context,
         context_destroy,

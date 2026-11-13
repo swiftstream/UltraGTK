@@ -129,6 +129,20 @@ public final class GTKSignalConnection: @unchecked Sendable {
     }
 
     @MainActor
+    public static func connectActiveNotify(
+        to toggle: GTKSwitch,
+        runtime: GTKMainActorRuntime,
+        callback: @escaping @MainActor @Sendable () -> Void
+    ) -> GTKSignalConnection? {
+        connectActiveNotify(
+            toggle: toggle,
+            runtime: runtime,
+            callback: callback,
+            submitter: nil
+        )
+    }
+
+    @MainActor
     package static func _connectClickedForTesting(
         button: GTKButton,
         runtime: GTKMainActorRuntime,
@@ -172,6 +186,23 @@ public final class GTKSignalConnection: @unchecked Sendable {
     ) -> GTKSignalConnection? {
         connectValueChanged(
             adjustment: adjustment,
+            runtime: runtime,
+            callback: callback,
+            submitter: submitter,
+            diagnostics: diagnostics
+        )
+    }
+
+    @MainActor
+    package static func _connectActiveNotifyForTesting(
+        toggle: GTKSwitch,
+        runtime: GTKMainActorRuntime,
+        callback: @escaping @MainActor @Sendable () -> Void,
+        submitter: GTKSignalOperationSubmitter? = nil,
+        diagnostics: OpaquePointer? = nil
+    ) -> GTKSignalConnection? {
+        connectActiveNotify(
+            toggle: toggle,
             runtime: runtime,
             callback: callback,
             submitter: submitter,
@@ -284,6 +315,36 @@ public final class GTKSignalConnection: @unchecked Sendable {
             let nativeAdjustment = adjustment.adjustmentPointer
             guard let state = ultra_gtk_signal_connect_value_changed(
                 nativeAdjustment,
+                cCallback,
+                retainedContext,
+                cContextDestroy,
+                diagnostics
+            ) else {
+                return nil
+            }
+            return GTKSignalConnection(
+                state: state,
+                runtime: runtime,
+                submitter: submitter
+            )
+        }
+    }
+
+    @MainActor
+    private static func connectActiveNotify(
+        toggle: GTKSwitch,
+        runtime: GTKMainActorRuntime,
+        callback: @escaping @MainActor @Sendable () -> Void,
+        submitter: GTKSignalOperationSubmitter?,
+        diagnostics: OpaquePointer? = nil
+    ) -> GTKSignalConnection? {
+        guard runtime.isActive else { return nil }
+        return runtime.withValidatedMainActor {
+            let context = GTKSignalCallbackContext(runtime: runtime, callback: callback)
+            let retainedContext = Unmanaged.passRetained(context).toOpaque()
+            let nativeToggle = OpaquePointer(toggle.widgetPointer)
+            guard let state = ultra_gtk_signal_connect_notify_active(
+                nativeToggle,
                 cCallback,
                 retainedContext,
                 cContextDestroy,

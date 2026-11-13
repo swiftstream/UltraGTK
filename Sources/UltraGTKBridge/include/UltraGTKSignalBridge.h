@@ -82,6 +82,15 @@ ultra_gtk_signal_connect_value_changed(
     UltraGTKSignalDiagnostics *diagnostics
 );
 
+UltraGTKSignalConnectionState *
+ultra_gtk_signal_connect_notify_active(
+    GtkSwitch *toggle,
+    UltraGTKSignalSemanticCallback callback,
+    gpointer context,
+    UltraGTKSignalContextDestroy context_destroy,
+    UltraGTKSignalDiagnostics *diagnostics
+);
+
 void ultra_gtk_signal_disconnect_now(
     UltraGTKSignalConnectionState *state
 );
