@@ -11,8 +11,8 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
 Current published boundary:
-- annotated `3.0.0-alpha.14`;
-- target `8a819a1a23c9b964da4eceeca4aa82abe0a36d16`.
+- annotated `3.0.0-alpha.15`;
+- target `264b911f14aedf7303648c58f17f36cbf631e25e`.
 
 ## GTKBox lifecycle foundation
 
@@ -171,12 +171,39 @@ No broad GTK image-support claim follows from this milestone alone.
 - [x] Keep candidate-attributable compiler warnings at 0 and candidate-attributable Gtk/GLib diagnostics at 0.
 - [x] Complete independent final implementation/evidence audit: CLEAN, A01-A30 = 30/30 PASS.
 - [x] Commit the exact accepted two-file candidate as `cb3ee456326868a84c75ad49ad5790fb100b830f`.
-- [ ] Complete final `3.0.0-alpha.15` release-snapshot validation and independent audit including this release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.15`.
+- [x] Complete final `3.0.0-alpha.15` release-snapshot validation and independent audit including this release documentation.
+- [x] Pass explicit remote publication gates for `3.0.0-alpha.15`.
 
 Accepted GTKEntry secure text visibility implementation commit:
 `cb3ee456326868a84c75ad49ad5790fb100b830f` — `🪚 Add GTK entry text visibility`.
 
-This source tree does not by itself assert that `3.0.0-alpha.15` has been created, pushed, or published. The annotated remote tag/ref remains the authoritative publication fact.
+Published GTKEntry secure text visibility release snapshot:
+`264b911f14aedf7303648c58f17f36cbf631e25e` — `📖 Prepare GTK text visibility release`, tagged `3.0.0-alpha.15`.
 
 No product-level `USecureTextField` support claim follows from this native prerequisite alone.
+
+## GtkSwitch native foundation
+
+- [x] Add public `GTKSwitch: GTKView` construction backed by one authoritative native `GtkSwitch` using the existing GObject ownership model.
+- [x] Add public `GTKSwitch.isActive: Bool` getter/setter mapped directly to native `GtkSwitch.active` with no shadow Bool and no second native switch.
+- [x] Add public `GTKSignalConnection.connectActiveNotify` observation over native `notify::active` through the existing `GTKMainActorRuntime` and signal-lifetime machinery.
+- [x] Keep backend `state` / `state-set` out of the public surface and keep product State/onChange/feedback-suppression policy above UltraGTK.
+- [x] Complete O01-O12: 12/12 PASS.
+- [x] Complete B01-B10: 10/10 PASS.
+- [x] Complete N01-N18: 18/18 PASS.
+- [x] Complete Swift 6.3.3 validation: focused 40 with 2 gated skips / 0 failures; full 235 with 4 skips / 0 failures.
+- [x] Complete Swift 6.4 validation: focused 40 with 2 gated skips / 0 failures; full 235 with 4 skips / 0 failures.
+- [x] Complete public-only downstream sufficiency D01-D08: 8/8 PASS.
+- [x] Complete one authoritative real-Wayland W01-W12 material execution: 12/12 PASS; one-shot Wayland budget consumed and not rerun.
+- [x] Keep candidate-attributable compiler warnings at 0 and candidate native diagnostics at 0.
+- [x] Complete final independent implementation/evidence Sol audit: CLEAN, A01-A60 = 60/60 PASS, FINDING_COUNT=0.
+- [x] Land the exact accepted implementation commit into canonical `main`.
+- [ ] Complete final `3.0.0-alpha.16` release-snapshot validation and independent audit including this release documentation.
+- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.16`.
+
+Accepted GtkSwitch native-foundation implementation commit:
+`18d2c95c2c90910dcc1623d42942e90553749b92` — `🪚 Add GTK switch foundation`.
+
+Canonical landing is complete at `18d2c95c2c90910dcc1623d42942e90553749b92`, but implementation acceptance/landing does not mean prerelease publication. `3.0.0-alpha.16` remains intended and unpublished until its explicit release-snapshot audit and tag/push publication gates complete.
+
+No product-level Linux `UToggle` implementation or release claim follows from this native foundation alone.

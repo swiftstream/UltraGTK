@@ -14,7 +14,7 @@ Ultra
 application
 ```
 
-`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, `GTKWindow`, and `GTKPicture` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`. `GTKTexture` completes the image foundation as an immutable, thread-safe `GdkTexture` wrapper boundary.
+`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, `GTKSwitch`, `GTKWindow`, and `GTKPicture` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`. `GTKTexture` completes the image foundation as an immutable, thread-safe `GdkTexture` wrapper boundary.
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
@@ -107,26 +107,52 @@ The published GTK image foundation provides a narrow native image substrate with
 
 Generic `GdkPaintable` API, network loading, `Data` loading, GResource loading, animation loading, tint/template semantics, aspectFill/cover semantics, clipping policy, and product-level `UImage` semantics are not provided by this foundation.
 
+## GtkSwitch native foundation
+
+The accepted GtkSwitch foundation provides the narrow native switch substrate needed by higher-level Ultra products without moving product state policy into UltraGTK.
+
+- `GTKSwitch` owns one authoritative native `GtkSwitch` through the existing GObject ownership model;
+- `GTKSwitch.isActive` maps directly to native `GtkSwitch.active` truth for get/set;
+- `GTKSignalConnection.connectActiveNotify` observes native `notify::active` through the existing `GTKMainActorRuntime` and signal-lifetime machinery;
+- effective programmatic native active changes are observable through that native notification path;
+- same-value setter behavior follows the installed GTK implementation; UltraGTK neither synthesizes notifications nor adds deduplication policy;
+- explicit disconnect remains idempotent and prevents later callback delivery according to the accepted signal-lifecycle contract;
+- there is no shadow Bool truth and no second native switch;
+- backend `state` / `state-set` is not exposed as public switch policy;
+- this milestone introduces no Ultra State storage, product `onChange` storage, or feedback-suppression policy;
+- product-level Linux `UToggle` remains an Ultra responsibility above this foundation.
+
+Forced native-notify liveness evidence used during validation is observability evidence only; it is not described as user interaction and does not imply that same-value setters must emit.
+
 ## Release identity
 
-The authoritative published boundary is annotated tag `3.0.0-alpha.14` at commit `8a819a1a23c9b964da4eceeca4aa82abe0a36d16`.
+CURRENT_PUBLISHED=`3.0.0-alpha.15`
+CURRENT_PUBLISHED_TARGET=`264b911f14aedf7303648c58f17f36cbf631e25e`
+ACCEPTED_LOCAL_FOUNDATION=`18d2c95c2c90910dcc1623d42942e90553749b92`
+INTENDED_NEXT_PRERELEASE=`3.0.0-alpha.16`
+ALPHA16_PUBLISHED=`NO`
 
-This source snapshot additionally includes the accepted `GTKEntry.isTextVisible` native prerequisite at commit `cb3ee456326868a84c75ad49ad5790fb100b830f` and is prepared for the intended next prerelease `3.0.0-alpha.15`. Source text alone does **not** assert that alpha.15 has been created, pushed, or published; the actual annotated Git tag and remote ref are authoritative for publication state.
+The authoritative published boundary is annotated tag `3.0.0-alpha.15` at commit `264b911f14aedf7303648c58f17f36cbf631e25e`.
+
+Current source includes the accepted GtkSwitch native foundation at `18d2c95c2c90910dcc1623d42942e90553749b92` and is being prepared for intended prerelease `3.0.0-alpha.16`. This source text does **not** assert that alpha.16 has been created, pushed, tagged, or published; the later explicit release gate remains authoritative.
 
 ## Validation boundary
 
-For the accepted GTKEntry secure-text-visibility candidate:
+For the accepted GtkSwitch native-foundation candidate:
 
-- P01-P10: 10/10 PASS.
-- Swift 6.3.3: 15 focused tests, 195 full-suite tests, 0 failures; the two historical Wayland material-gate tests remain skipped by their existing gates.
-- Swift 6.4: 15 focused tests, 195 full-suite tests, 0 failures on the same accepted bytes; the same two historical skips remain unchanged.
+- O01-O12: 12/12 PASS.
+- B01-B10: 10/10 PASS.
+- N01-N18: 18/18 PASS.
+- Swift 6.3.3: 40 focused tests with 2 gated skips and 0 failures; 235 full-suite tests with 4 skips and 0 failures.
+- Swift 6.4: 40 focused tests with 2 gated skips and 0 failures; 235 full-suite tests with 4 skips and 0 failures on the same accepted bytes.
+- public-only downstream sufficiency D01-D08: 8/8 PASS.
+- real Wayland W01-W12: 12/12 PASS; the one-shot material budget was consumed and was not rerun.
 - candidate-attributable compiler warnings: 0.
-- candidate-attributable Gtk/GLib warnings or criticals: 0.
-- no prerequisite-specific real-Wayland material execution is required for this synchronous native GtkEntry property.
-- independent final implementation/evidence audit: CLEAN, A01-A30 = 30/30 PASS.
+- candidate native diagnostics: 0.
+- independent final implementation/evidence audit: CLEAN, A01-A60 = 60/60 PASS, FINDING_COUNT=0.
 
-The published GTK image foundation retains its accepted release boundary at `3.0.0-alpha.14`.
+The published secure-text foundation remains represented by the `3.0.0-alpha.15` release boundary. The GtkSwitch foundation is accepted and canonically landed, but alpha.16 is still unpublished.
 
-No product-level `USecureTextField` support claim follows from this narrow native-foundation prerequisite alone.
+No product-level Linux `UToggle` support claim follows from this native foundation alone.
 
 Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
