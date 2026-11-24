@@ -26,7 +26,7 @@ Non-negotiable rules:
 - `GTKView` and subclasses remain real GTK/GObject-backed Swift classes with same-object native pointer escape.
 - Preserve explicit owned / borrowed / floating GObject provenance and exact finalization.
 - Generated source is mechanical output; never hand-edit generated Swift.
-- The Swift package baseline remains Swift tools 6.3 and must validate on exact Swift 6.3.3 and Swift 6.4 on real Ubuntu GTK4/Wayland.
+- The Swift package baseline remains Swift tools 6.3. By the maintainer's GTK/Qt native UI toolchain policy, Ubuntu GTK UI source builds, UI tests, fixtures and real native/Wayland validation use exact Swift 6.3.3 only. Do not duplicate GTK UI validation on Swift 6.4; separately justified non-UI compiler/ABI compatibility work is outside this restriction. Historical validation evidence remains unchanged.
 
 ## Production migration authority
 
