@@ -489,8 +489,17 @@ open class GTKWindow: GTKView {
     }
 
     public func setChild(_ child: GTKView?) {
-        ultra_gtk_window_set_child(widgetPointer, child?.widgetPointer)
+        gtkWithNativeCallScope {
+            ultra_gtk_window_set_child(widgetPointer, child?.widgetPointer)
+        }
         retainedChild = child
+    }
+
+    public func destroy() {
+        gtkWithNativeCallScope {
+            gtk_window_destroy(ultra_gtk_cast_window(widgetPointer))
+        }
+        retainedChild = nil
     }
 
     public func present() { ultra_gtk_window_present(widgetPointer) }

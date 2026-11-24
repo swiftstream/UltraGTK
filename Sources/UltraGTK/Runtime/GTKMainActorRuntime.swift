@@ -1,6 +1,88 @@
 #if os(Linux)
 
 import Foundation
+import UltraGTKBridge
+
+@_silgen_name("ultra_gtk_native_idle_schedule")
+private func _ultraGTKNativeIdleSchedule(
+    _ callback: @convention(c) (UnsafeMutableRawPointer?) -> Void,
+    _ context: UnsafeMutableRawPointer?,
+    _ contextDestroy: @convention(c) (UnsafeMutableRawPointer?) -> Void
+) -> UnsafeMutableRawPointer?
+
+@_silgen_name("ultra_gtk_native_idle_cancel")
+private func _ultraGTKNativeIdleCancel(_ state: UnsafeMutableRawPointer?)
+
+@_silgen_name("ultra_gtk_native_idle_release")
+private func _ultraGTKNativeIdleRelease(_ state: UnsafeMutableRawPointer?)
+
+@inline(__always)
+func gtkWithNativeCallScope<Result>(_ body: () throws -> Result) rethrows -> Result {
+    ultra_gtk_native_scope_enter()
+    defer { ultra_gtk_native_scope_leave() }
+    return try body()
+}
+
+private final class GTKNativeIdleCallbackContext: @unchecked Sendable {
+    weak var runtime: GTKMainActorRuntime?
+    let generation: GTKRuntimeGeneration
+    let identifier: UUID
+    let body: @MainActor @Sendable () -> Void
+
+    init(
+        runtime: GTKMainActorRuntime,
+        identifier: UUID,
+        body: @escaping @MainActor @Sendable () -> Void
+    ) {
+        self.runtime = runtime
+        self.generation = runtime.generation
+        self.identifier = identifier
+        self.body = body
+    }
+}
+
+private let gtkNativeIdleCallback: @convention(c) (UnsafeMutableRawPointer?) -> Void = { rawContext in
+    guard let rawContext else { return }
+    let context = Unmanaged<GTKNativeIdleCallbackContext>
+        .fromOpaque(rawContext)
+        .takeUnretainedValue()
+    guard let runtime = context.runtime else { return }
+    runtime.withValidatedMainActor {
+        guard runtime.isActive,
+              context.generation.isActive,
+              context.generation.matches(runtime.generation) else {
+            return
+        }
+        context.body()
+    }
+}
+
+private let gtkNativeIdleContextDestroy: @convention(c) (UnsafeMutableRawPointer?) -> Void = { rawContext in
+    guard let rawContext else { return }
+    let context = Unmanaged<GTKNativeIdleCallbackContext>
+        .fromOpaque(rawContext)
+        .takeRetainedValue()
+    context.runtime?.retireNativeIdle(context.identifier)
+}
+
+/// A cancellable handle for one pending default-main-context idle callback.
+/// The runtime retains pending work even when this handle is released.
+public final class GTKNativeIdle: @unchecked Sendable {
+    private let state: UnsafeMutableRawPointer
+
+    fileprivate init(state: UnsafeMutableRawPointer) {
+        self.state = state
+    }
+
+    public func cancel() {
+        _ultraGTKNativeIdleCancel(state)
+    }
+
+    deinit {
+        _ultraGTKNativeIdleCancel(state)
+        _ultraGTKNativeIdleRelease(state)
+    }
+}
 
 @_silgen_name("ultra_gtk_main_loop_bridge_create")
 private func _ultraGTKBridgeCreate() -> UnsafeMutableRawPointer?
@@ -82,6 +164,7 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
     private let bridge: GTKMainLoopBridgeControlling
     private var lifecycle: GTKMainActorRuntimeLifecycle = .created
     private var ownedOperations: [ObjectIdentifier: GTKOwnedOperation] = [:]
+    private var ownedNativeIdles: [UUID: GTKNativeIdle] = [:]
 
     package init(bridge: GTKMainLoopBridgeControlling) {
         self.bridge = bridge
@@ -157,6 +240,10 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         for operation in operations {
             operation.cancel()
         }
+        let nativeIdles = takeOwnedNativeIdlesForShutdown()
+        for idle in nativeIdles {
+            idle.cancel()
+        }
 
         bridge.beginShutdown()
 
@@ -170,6 +257,36 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
     ) {
         let operation = GTKOwnedOperation(generation: generation, body: body)
         _ = submit(operation)
+    }
+
+    @MainActor
+    public func scheduleNativeIdle(
+        _ body: @escaping @MainActor @Sendable () -> Void
+    ) -> GTKNativeIdle? {
+        guard isActive else { return nil }
+        return withValidatedMainActor {
+            guard isActive else { return nil }
+            let identifier = UUID()
+            let context = GTKNativeIdleCallbackContext(
+                runtime: self,
+                identifier: identifier,
+                body: body
+            )
+            let retainedContext = Unmanaged.passRetained(context).toOpaque()
+            guard let state = _ultraGTKNativeIdleSchedule(
+                gtkNativeIdleCallback,
+                retainedContext,
+                gtkNativeIdleContextDestroy
+            ) else {
+                return nil
+            }
+            let idle = GTKNativeIdle(state: state)
+            guard registerNativeIdle(idle, identifier: identifier) else {
+                idle.cancel()
+                return nil
+            }
+            return idle
+        }
     }
 
     @discardableResult
@@ -247,6 +364,42 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         ownedOperations.removeAll(keepingCapacity: false)
         ownedOperationLock.unlock()
         return operations
+    }
+
+    private func registerNativeIdle(
+        _ idle: GTKNativeIdle,
+        identifier: UUID
+    ) -> Bool {
+        // Lifecycle owns the admission decision. Take it before the collection
+        // lock so shutdown either observes this idle or closes admission first.
+        // No path holds ownedOperationLock while acquiring stateLock.
+        stateLock.lock()
+        guard lifecycle == .active else {
+            stateLock.unlock()
+            return false
+        }
+        ownedOperationLock.lock()
+        let accepted = generation.isActive
+        if accepted {
+            ownedNativeIdles[identifier] = idle
+        }
+        ownedOperationLock.unlock()
+        stateLock.unlock()
+        return accepted
+    }
+
+    fileprivate func retireNativeIdle(_ identifier: UUID) {
+        ownedOperationLock.lock()
+        ownedNativeIdles.removeValue(forKey: identifier)
+        ownedOperationLock.unlock()
+    }
+
+    private func takeOwnedNativeIdlesForShutdown() -> [GTKNativeIdle] {
+        ownedOperationLock.lock()
+        let idles = Array(ownedNativeIdles.values)
+        ownedNativeIdles.removeAll(keepingCapacity: false)
+        ownedOperationLock.unlock()
+        return idles
     }
 }
 
