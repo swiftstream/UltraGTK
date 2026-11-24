@@ -10,9 +10,9 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
-Current published boundary:
-- annotated `3.0.0-alpha.15`;
-- target `264b911f14aedf7303648c58f17f36cbf631e25e`.
+Current established published boundary:
+- annotated `3.0.0-alpha.16`;
+- target `336f847b80116711e72917fa9767e53ac4b65d6b`.
 
 ## GTKBox lifecycle foundation
 
@@ -198,12 +198,26 @@ No product-level `USecureTextField` support claim follows from this native prere
 - [x] Keep candidate-attributable compiler warnings at 0 and candidate native diagnostics at 0.
 - [x] Complete final independent implementation/evidence Sol audit: CLEAN, A01-A60 = 60/60 PASS, FINDING_COUNT=0.
 - [x] Land the exact accepted implementation commit into canonical `main`.
-- [ ] Complete final `3.0.0-alpha.16` release-snapshot validation and independent audit including this release documentation.
-- [ ] Pass explicit remote publication gates for intended `3.0.0-alpha.16`.
+- [x] Establish the `3.0.0-alpha.16` release snapshot and publication boundary at `336f847b80116711e72917fa9767e53ac4b65d6b`.
 
 Accepted GtkSwitch native-foundation implementation commit:
 `18d2c95c2c90910dcc1623d42942e90553749b92` — `🪚 Add GTK switch foundation`.
 
-Canonical landing is complete at `18d2c95c2c90910dcc1623d42942e90553749b92`, but implementation acceptance/landing does not mean prerelease publication. `3.0.0-alpha.16` remains intended and unpublished until its explicit release-snapshot audit and tag/push publication gates complete.
+Canonical implementation landed at `18d2c95c2c90910dcc1623d42942e90553749b92`. The later release snapshot `336f847b80116711e72917fa9767e53ac4b65d6b` is the established annotated `3.0.0-alpha.16` boundary.
 
 No product-level Linux `UToggle` implementation or release claim follows from this native foundation alone.
+
+## GTK notebook and tab tear-out foundation
+
+- [x] Add native `GTKNotebook` construction and page identity/membership/order/selection/group/flags, preserving GObject ownership and hierarchy safety.
+- [x] Add typed notebook/window signal connections with faithful return-valued create-window and close-request semantics.
+- [x] Add runtime-owned cancellable one-shot native idle with generation and signal-emission fences.
+- [x] Add semantic tear-out with faithful native route and exact-drag/page/root Wayland fallback, no false fallback for rejected explicit drop attempts.
+- [x] Preserve exact page and label identity, flags, selection, dispatch lifetime, once-only generation semantics and disconnect behavior.
+- [x] Validate Ubuntu Swift 6.3.3: 24 tear-out, 7 notebook, 6 notebook signals, 7 native idle, 29 signal regression; full 279 tests, four established skips, zero failures.
+- [x] Accept real Wayland native reorder, selection, same-group transfer, different-group isolation, positive semantic fallback tear-out, close veto/allow and teardown. Reuse physical evidence after the final narrow ordering-fence fix by independent source/deterministic compatibility audit; no physical retry.
+- [x] Close F01/F02/F03; cumulative independent implementation/evidence/Git audit CLEAN, 0 findings.
+- [x] Land the exact 13-file candidate locally in `main` as `3d98314d42c33dcb7cc371a43d6364127e11a2e8` — `🪚 Add native GTK notebook and tab tear-out`.
+- [ ] Complete downstream Ultra GTK WindowTabGroup integration and separately authorized release-snapshot/publication gates.
+
+No declarative Ultra WindowTabGroup implementation or new release claim follows from this native foundation alone.
