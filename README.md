@@ -126,7 +126,7 @@ Forced native-notify liveness evidence used during validation is observability e
 
 ## GTK notebook and tab tear-out foundation
 
-The locally accepted notebook foundation exposes one authoritative native `GtkNotebook` through `GTKNotebook`. It provides native page identity, ordering, selection, group membership, scrollability, and per-page reorderable/detachable flags. Native child insertion rejects unsafe hierarchy/alias relationships. UltraGTK does not maintain a second logical tab collection.
+The notebook foundation exposes one authoritative native `GtkNotebook` through `GTKNotebook`. It provides native page identity, ordering, selection, group membership, scrollability, and per-page reorderable/detachable flags. Native child insertion rejects unsafe hierarchy/alias relationships. UltraGTK does not maintain a second logical tab collection.
 
 ```swift
 let notebook = GTKNotebook()
@@ -146,17 +146,16 @@ A semantic tear-out connection requires a notebook rooted in a native window and
 
 `GTKMainActorRuntime.scheduleNativeIdle` provides cancellable, generation-validated, one-shot default-main-context work, fenced against premature execution inside the active native callback/signal emission. Typed connections and semantic tear-out preserve explicit callback lifetime and disconnect semantics.
 
-The accepted local implementation is `3d98314d42c33dcb7cc371a43d6364127e11a2e8`. Swift 6.3.3 Ubuntu validation passed (279 total tests, four established material-gate skips, zero failures). The accepted real-Wayland evidence covers reorder, selection, same-group transfer, different-group isolation, semantic tear-out through the reconciled fallback, close veto/allow and teardown. The final ordering-fence correction is accepted by independent source review and deterministic regression tests together with independently approved reuse of the preceding physical evidence; the corrected binary was not physically rerun. This foundation does not yet provide Ultra's declarative WindowTabGroup integration or a release claim.
+The accepted local implementation is `3d98314d42c33dcb7cc371a43d6364127e11a2e8`. Swift 6.3.3 Ubuntu validation passed (279 total tests, four established material-gate skips, zero failures). The accepted real-Wayland evidence covers reorder, selection, same-group transfer, different-group isolation, semantic tear-out through the reconciled fallback, close veto/allow and teardown. The final ordering-fence correction is accepted by independent source review and deterministic regression tests together with independently approved reuse of the preceding physical evidence; the corrected binary was not physically rerun. The downstream declarative Ultra WindowTabGroup candidate has separately passed G2/G3 qualification and independent final audit; publication and exact remote-pin integration are separate gates. This package provides the native foundation, not the declarative Ultra API.
 
 ## Release identity
 
-CURRENT_PUBLISHED=`3.0.0-alpha.16`
-CURRENT_PUBLISHED_TARGET=`336f847b80116711e72917fa9767e53ac4b65d6b`
+RELEASE_SNAPSHOT=`3.0.0-alpha.17`
+PREVIOUS_RELEASE=`3.0.0-alpha.16`
+PREVIOUS_RELEASE_TARGET=`336f847b80116711e72917fa9767e53ac4b65d6b`
 ACCEPTED_LOCAL_FOUNDATION=`3d98314d42c33dcb7cc371a43d6364127e11a2e8`
-INTENDED_NEXT_PRERELEASE=`3.0.0-alpha.17`
-ALPHA17_PUBLISHED=`NO`
 
-The previously established published boundary is annotated tag `3.0.0-alpha.16` at commit `336f847b80116711e72917fa9767e53ac4b65d6b`. The newer GTK notebook and tear-out foundation is locally accepted, not yet published. The exact next tag and remote identity require the separate release gate.
+This release snapshot adds the accepted GTK notebook and tear-out foundation. The annotated tag `3.0.0-alpha.17` and its remote target establish the publication identity; a README alone is not evidence of remote publication. Downstream Ultra must separately qualify the exact published dependency.
 
 ## Validation boundary
 
@@ -173,7 +172,7 @@ For the accepted GtkSwitch native-foundation candidate:
 - candidate native diagnostics: 0.
 - independent final implementation/evidence audit: CLEAN, A01-A60 = 60/60 PASS, FINDING_COUNT=0.
 
-The secure-text foundation was published in `3.0.0-alpha.15`; the GtkSwitch foundation is included in the established `3.0.0-alpha.16` boundary. The newer notebook foundation remains local until the separate publication gate.
+The secure-text foundation was published in `3.0.0-alpha.15`; the GtkSwitch foundation is included in the established `3.0.0-alpha.16` boundary. The notebook foundation is included in the `3.0.0-alpha.17` release snapshot.
 
 No product-level Linux `UToggle` support claim follows from this native foundation alone.
 

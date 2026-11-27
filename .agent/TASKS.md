@@ -10,9 +10,11 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
-Current established published boundary:
+Release snapshot: `3.0.0-alpha.17`.
+Previous established published boundary:
 - annotated `3.0.0-alpha.16`;
 - target `336f847b80116711e72917fa9767e53ac4b65d6b`.
+Actual publication identity is established by the remote annotated tag.
 
 ## GTKBox lifecycle foundation
 
@@ -218,6 +220,8 @@ No product-level Linux `UToggle` implementation or release claim follows from th
 - [x] Accept real Wayland native reorder, selection, same-group transfer, different-group isolation, positive semantic fallback tear-out, close veto/allow and teardown. Reuse physical evidence after the final narrow ordering-fence fix by independent source/deterministic compatibility audit; no physical retry.
 - [x] Close F01/F02/F03; cumulative independent implementation/evidence/Git audit CLEAN, 0 findings.
 - [x] Land the exact 13-file candidate locally in `main` as `3d98314d42c33dcb7cc371a43d6364127e11a2e8` — `🪚 Add native GTK notebook and tab tear-out`.
-- [ ] Complete downstream Ultra GTK WindowTabGroup integration and separately authorized release-snapshot/publication gates.
+- [x] Complete downstream isolated Ultra GTK WindowTabGroup G2/G3 qualification, including P04/F1 and P05 corrections; final independent audit CLEAN, 15/15 phases, 282/282 checks.
+- [x] Prepare the maintainer-authorized `3.0.0-alpha.17` release snapshot with unchanged native product bytes.
+- [ ] Verify actual remote publication identity and separately qualify Ultra against the exact remote pin.
 
 No declarative Ultra WindowTabGroup implementation or new release claim follows from this native foundation alone.
