@@ -5,6 +5,7 @@
 #include "UltraGTKMainLoopBridge.h"
 #include "UltraGTKSignalBridge.h"
 #include "UltraGTKNotebookBridge.h"
+#include "UltraGTKListBridge.h"
 
 GtkWindow *ultra_gtk_cast_window(GtkWidget *widget);
 GtkApplicationWindow *ultra_gtk_cast_application_window(GtkWidget *widget);

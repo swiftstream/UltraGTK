@@ -1,6 +1,7 @@
 #if os(Linux)
 
 import Foundation
+import UltraCGTK
 import UltraGTKBridge
 
 @_silgen_name("ultra_gtk_native_idle_schedule")
@@ -165,6 +166,7 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
     private var lifecycle: GTKMainActorRuntimeLifecycle = .created
     private var ownedOperations: [ObjectIdentifier: GTKOwnedOperation] = [:]
     private var ownedNativeIdles: [UUID: GTKNativeIdle] = [:]
+    private var ownedNavigationFrameTransactions: [UUID: GTKNavigationFrameTransaction] = [:]
 
     package init(bridge: GTKMainLoopBridgeControlling) {
         self.bridge = bridge
@@ -225,6 +227,12 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         bridge.isProcessEntryThread()
     }
 
+    package var _activeNavigationFrameTransactionCountForTesting: Int {
+        ownedOperationLock.lock()
+        defer { ownedOperationLock.unlock() }
+        return ownedNavigationFrameTransactions.count
+    }
+
     package func shutdown() {
         stateLock.lock()
         guard lifecycle != .shuttingDown, lifecycle != .shutdown else {
@@ -243,6 +251,16 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         let nativeIdles = takeOwnedNativeIdlesForShutdown()
         for idle in nativeIdles {
             idle.cancel()
+        }
+        let frameTransactions = takeOwnedNavigationFrameTransactionsForShutdown()
+        if !frameTransactions.isEmpty {
+            precondition(
+                bridge.isProcessEntryThread(),
+                "GTK navigation frame transactions must shut down on the GTK process-entry thread"
+            )
+            MainActor.assumeIsolated {
+                frameTransactions.forEach { $0.cancel() }
+            }
         }
 
         bridge.beginShutdown()
@@ -286,6 +304,51 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
                 return nil
             }
             return idle
+        }
+    }
+
+    @_spi(Ultra)
+    @MainActor
+    public func scheduleNavigationFrameTransaction(
+        on widget: GTKView,
+        body: @escaping @MainActor @Sendable (GTKNavigationFrameTick) -> Bool
+    ) -> GTKNavigationFrameTransaction? {
+        guard isActive else { return nil }
+        return withValidatedMainActor {
+            guard isActive,
+                  gtk_widget_get_mapped(widget.widgetPointer) != 0,
+                  let frameClock = gtk_widget_get_frame_clock(widget.widgetPointer) else {
+                return nil
+            }
+
+            let identifier = UUID()
+            let transaction = GTKNavigationFrameTransaction(
+                identifier: identifier,
+                runtime: self,
+                widget: UnsafeMutableRawPointer(widget.widgetPointer),
+                frameClock: UnsafeMutableRawPointer(frameClock),
+                body: body
+            )
+            let retainedContext = Unmanaged.passRetained(transaction).toOpaque()
+            let callbackIdentifier = gtk_widget_add_tick_callback(
+                widget.widgetPointer,
+                gtkNavigationFrameTickCallback,
+                retainedContext,
+                gtkNavigationFrameDestroyCallback
+            )
+            guard callbackIdentifier != 0 else {
+                Unmanaged<GTKNavigationFrameTransaction>
+                    .fromOpaque(retainedContext)
+                    .release()
+                transaction.cancel()
+                return nil
+            }
+            transaction.setCallbackIdentifier(callbackIdentifier)
+            guard registerNavigationFrameTransaction(transaction) else {
+                transaction.cancel()
+                return nil
+            }
+            return transaction
         }
     }
 
@@ -400,6 +463,38 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         ownedNativeIdles.removeAll(keepingCapacity: false)
         ownedOperationLock.unlock()
         return idles
+    }
+
+    private func registerNavigationFrameTransaction(
+        _ transaction: GTKNavigationFrameTransaction
+    ) -> Bool {
+        stateLock.lock()
+        guard lifecycle == .active else {
+            stateLock.unlock()
+            return false
+        }
+        ownedOperationLock.lock()
+        let accepted = generation.isActive
+        if accepted {
+            ownedNavigationFrameTransactions[transaction.identifier] = transaction
+        }
+        ownedOperationLock.unlock()
+        stateLock.unlock()
+        return accepted
+    }
+
+    package func retireNavigationFrameTransaction(_ identifier: UUID) {
+        ownedOperationLock.lock()
+        ownedNavigationFrameTransactions.removeValue(forKey: identifier)
+        ownedOperationLock.unlock()
+    }
+
+    private func takeOwnedNavigationFrameTransactionsForShutdown() -> [GTKNavigationFrameTransaction] {
+        ownedOperationLock.lock()
+        let transactions = Array(ownedNavigationFrameTransactions.values)
+        ownedNavigationFrameTransactions.removeAll(keepingCapacity: false)
+        ownedOperationLock.unlock()
+        return transactions
     }
 }
 
