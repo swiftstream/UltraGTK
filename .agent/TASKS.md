@@ -10,10 +10,10 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
-Release snapshot: `3.0.0-alpha.17`.
+Release snapshot: `3.0.0-alpha.18`.
 Previous established published boundary:
-- annotated `3.0.0-alpha.16`;
-- target `336f847b80116711e72917fa9767e53ac4b65d6b`.
+- annotated `3.0.0-alpha.17`;
+- target `38fa9fff2d094234da8df16cb218b5835f50df25`.
 Actual publication identity is established by the remote annotated tag.
 
 ## GTKBox lifecycle foundation
@@ -222,6 +222,33 @@ No product-level Linux `UToggle` implementation or release claim follows from th
 - [x] Land the exact 13-file candidate locally in `main` as `3d98314d42c33dcb7cc371a43d6364127e11a2e8` — `🪚 Add native GTK notebook and tab tear-out`.
 - [x] Complete downstream isolated Ultra GTK WindowTabGroup G2/G3 qualification, including P04/F1 and P05 corrections; final independent audit CLEAN, 15/15 phases, 282/282 checks.
 - [x] Prepare the maintainer-authorized `3.0.0-alpha.17` release snapshot with unchanged native product bytes.
-- [ ] Verify actual remote publication identity and separately qualify Ultra against the exact remote pin.
+- [x] Verify actual remote publication identity for `3.0.0-alpha.17`; the later Ubuntu remote-pin detour was closed by PRIMARY as non-blocking/not required after the published tree and accepted G1/G2/G3 evidence were established.
 
 No declarative Ultra WindowTabGroup implementation or new release claim follows from this native foundation alone.
+
+## GTKList native virtualization foundation
+
+- [x] Add public native `GTKListScrollView` backed by one immutable `GtkScrolledWindow -> GtkListView -> GtkNoSelection -> GListStore` topology.
+- [x] Keep native row membership keyed by opaque `GTKListRowToken` identity; row roots materialize only through GTK factory bind and recycle through unbind.
+- [x] Add exact list-model transactions for token insertion/removal/reconfigure without introducing a second matcher or shadow native document.
+- [x] Add public row count/order verification, bound-row geometry, authoritative adjustments, and native nearest scrolling primitives.
+- [x] Add one runtime-owned navigation frame transaction with one balanced retained `GdkFrameClock` UPDATE lease per operation.
+- [x] Preserve map-generation readiness, latest-request replacement, unmap/remap, runtime shutdown/detach, destroy-notify, and exact cancellation/release semantics.
+- [x] Preserve GTK <4.12 compatibility through the public `list.scroll-to-item` action; GTK >=4.12 uses `gtk_list_view_scroll_to`.
+- [x] Keep UltraGTK independent of Ultra/UltraCore/State/BodyBuilder; declarative sections, collection deltas, snapshots, and `UList` semantics remain owned by Ultra.
+- [x] Validate the accepted candidate on Ubuntu Swift 6.3.3 / GTK 4.14.5 / Wayland: full UltraGTK suite 288 passed, 4 skipped, 0 failed.
+- [x] Complete downstream Ultra GTK qualification 65/65, Qt regression 21/21, expected-negative ordinary Qt BodyBuilder gate, TUI/no-trait isolation, and Apple/macOS shared ForEach snapshot regression 5/5 applicable.
+- [x] Complete fresh independent Luna source/diff audit and PRIMARY source/diff review with zero blocking findings.
+- [x] Land the exact nine-path implementation candidate locally in `main` as `265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**.
+- [x] Prepare the `3.0.0-alpha.18` release documentation snapshot from the accepted implementation/evidence.
+- [x] Pass the final `3.0.0-alpha.18` release-snapshot audit.
+- [ ] Create/push/publish annotated `3.0.0-alpha.18` only after a separate explicit maintainer publication approval.
+- [ ] Requalify canonical Ultra against the exact published `3.0.0-alpha.18` pin before canonical Ultra commits.
+
+Accepted GTKList implementation commit:
+`265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**.
+
+Previous published release boundary:
+`38fa9fff2d094234da8df16cb218b5835f50df25` — `📖 Prepare GTK notebook foundation release`, tagged `3.0.0-alpha.17`.
+
+No product-level Ultra `UList` release claim follows from this native foundation alone.

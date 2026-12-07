@@ -14,7 +14,7 @@ Ultra
 application
 ```
 
-`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, `GTKSwitch`, `GTKWindow`, `GTKNotebook`, and `GTKPicture` are native GTK-backed Swift classes and expose same-object native escape through `withNativeObject` / `withNativeWidget`. `GTKTexture` completes the image foundation as an immutable, thread-safe `GdkTexture` wrapper boundary.
+`UltraGTK` is intentionally independent of `Ultra` and `UltraCore`. It does not introduce a backend-neutral peer model, shadow widget tree, or third-party Swift UI wrapper. `GTKView`, `GTKButton`, `GTKLabel`, `GTKEntry`, `GTKBox`, `GTKScrolledWindow`, `GTKAdjustment`, `GTKSpinner`, `GTKSwitch`, `GTKWindow`, `GTKNotebook`, `GTKListScrollView`, and `GTKPicture` are native GTK-backed Swift classes and expose native identity through the curated wrapper boundary. `GTKTexture` completes the image foundation as an immutable, thread-safe `GdkTexture` wrapper boundary.
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
@@ -148,32 +148,50 @@ A semantic tear-out connection requires a notebook rooted in a native window and
 
 The accepted local implementation is `3d98314d42c33dcb7cc371a43d6364127e11a2e8`. Swift 6.3.3 Ubuntu validation passed (279 total tests, four established material-gate skips, zero failures). The accepted real-Wayland evidence covers reorder, selection, same-group transfer, different-group isolation, semantic tear-out through the reconciled fallback, close veto/allow and teardown. The final ordering-fence correction is accepted by independent source review and deterministic regression tests together with independently approved reuse of the preceding physical evidence; the corrected binary was not physically rerun. The downstream declarative Ultra WindowTabGroup candidate has separately passed G2/G3 qualification and independent final audit; publication and exact remote-pin integration are separate gates. This package provides the native foundation, not the declarative Ultra API.
 
+## GTK native list virtualization foundation
+
+`GTKListScrollView` is the accepted native virtualized-list substrate consumed by Ultra's declarative GTK `UList`.
+
+- one authoritative `GtkScrolledWindow` owns one permanent internal `GtkListView -> GtkNoSelection -> GListStore` document;
+- callers cannot replace that internal list document through the public Swift API;
+- native row membership uses opaque `GTKListRowToken` identity rather than application values or native positions;
+- GTK factory bind lazily materializes row roots for bound tokens, and unbind detaches the exact native child before the recycled list item is reused;
+- `GTKListModelTransaction` applies bounded exact token insertion/removal/reconfigure operations and validates native order/count after structural mutation;
+- public list-native support includes row count/order checks, bound-row geometry, authoritative scroll adjustments, and native nearest scrolling;
+- GTK >=4.12 uses `gtk_list_view_scroll_to`; GTK <4.12 keeps the public `list.scroll-to-item` action compatibility path;
+- aligned navigation work is owned by one runtime tick transaction and one balanced retained `GdkFrameClock` UPDATE lease per active operation;
+- replacement, map-generation change, unmap/remap, runtime shutdown/detach, destruction, and explicit cancellation retire the exact active callback/lease;
+- UltraGTK does not own State, collection deltas/snapshots, dynamic section FIFO policy, declarative `UList`, or product-level navigation semantics.
+
+The accepted local implementation is `265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**. Publication and downstream exact-pin qualification remain separate gates.
 ## Release identity
 
-RELEASE_SNAPSHOT=`3.0.0-alpha.17`
-PREVIOUS_RELEASE=`3.0.0-alpha.16`
-PREVIOUS_RELEASE_TARGET=`336f847b80116711e72917fa9767e53ac4b65d6b`
-ACCEPTED_LOCAL_FOUNDATION=`3d98314d42c33dcb7cc371a43d6364127e11a2e8`
+RELEASE_SNAPSHOT=`3.0.0-alpha.18`
+PREVIOUS_RELEASE=`3.0.0-alpha.17`
+PREVIOUS_RELEASE_TARGET=`38fa9fff2d094234da8df16cb218b5835f50df25`
+ACCEPTED_LOCAL_FOUNDATION=`265ee182780a6049826c3c7ce8c9a4f44937ff92`
 
-This release snapshot adds the accepted GTK notebook and tear-out foundation. The annotated tag `3.0.0-alpha.17` and its remote target establish the publication identity; a README alone is not evidence of remote publication. Downstream Ultra must separately qualify the exact published dependency.
+This prepared release snapshot adds the accepted GTK native-list virtualization foundation on top of the established published `3.0.0-alpha.17` notebook boundary. The future annotated `3.0.0-alpha.18` tag and its remote target will establish publication identity only after a separate explicit maintainer publication gate; a README or local implementation commit alone is not publication evidence. Downstream Ultra must separately qualify the exact published dependency.
 
 ## Validation boundary
 
-For the accepted GtkSwitch native-foundation candidate:
+For the accepted GTKList native-virtualization candidate:
 
-- O01-O12: 12/12 PASS.
-- B01-B10: 10/10 PASS.
-- N01-N18: 18/18 PASS.
-- Swift 6.3.3: 40 focused tests with 2 gated skips and 0 failures; 235 full-suite tests with 4 skips and 0 failures.
-- Swift 6.4: 40 focused tests with 2 gated skips and 0 failures; 235 full-suite tests with 4 skips and 0 failures on the same accepted bytes.
-- public-only downstream sufficiency D01-D08: 8/8 PASS.
-- real Wayland W01-W12: 12/12 PASS; the one-shot material budget was consumed and was not rerun.
-- candidate-attributable compiler warnings: 0.
-- candidate native diagnostics: 0.
-- independent final implementation/evidence audit: CLEAN, A01-A60 = 60/60 PASS, FINDING_COUNT=0.
+- canonical implementation commit: `265ee182780a6049826c3c7ce8c9a4f44937ff92`;
+- canonical GTK/Qt UI toolchain: Swift 6.3.3;
+- Ubuntu 24.04.5 ARM64 / GTK 4.14.5 / logged-in Wayland;
+- UltraGTK full Wayland suite: 288 passed, 4 skipped, 0 failures;
+- downstream Ultra GTK Wayland matrix: 65/65;
+- downstream Ultra Qt Wayland regression matrix: 21/21;
+- ordinary Qt BodyBuilder `ForEach` remains an expected compile-time rejection;
+- UltraTUI/no-trait dependency-isolation gates remain closed as expected;
+- macOS Xcode 26.6 / Swift 6.3.3: 5/5 applicable Apple shared-ForEach/snapshot rows passed; UIKit-only UC03 is N/A on macOS;
+- UList-focused GTK qualification reported no GTK warnings or criticals;
+- fresh independent Luna source/diff handoff audit: zero blocking findings;
+- independent PRIMARY full source/base-to-final diff review: CLEAN, zero blocking findings.
 
-The secure-text foundation was published in `3.0.0-alpha.15`; the GtkSwitch foundation is included in the established `3.0.0-alpha.16` boundary. The notebook foundation is included in the `3.0.0-alpha.17` release snapshot.
+The secure-text foundation was published in `3.0.0-alpha.15`; the GtkSwitch foundation is included in the established `3.0.0-alpha.16` boundary. The notebook foundation is included in the published `3.0.0-alpha.17` boundary. The accepted GTKList virtualization foundation is prepared for `3.0.0-alpha.18` but is not published by this documentation change.
 
-No product-level Linux `UToggle` support claim follows from this native foundation alone.
+No product-level Ultra `UList` release claim follows from this native foundation alone.
 
 Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
