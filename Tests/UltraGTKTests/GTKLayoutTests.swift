@@ -41,6 +41,56 @@ final class GTKLayoutTests: XCTestCase {
         }
     }
 
+    func testCenterHorizontallyLeavesVerticalAlignmentUnchanged() {
+        MainActor.assumeIsolated {
+            let view = GTKView()
+            let native = gtkLayoutNativeWidget(view)
+            gtk_widget_set_halign(native, GTK_ALIGN_END)
+            gtk_widget_set_valign(native, GTK_ALIGN_START)
+
+            GTKLayout.centerHorizontally(view)
+
+            XCTAssertEqual(gtk_widget_get_halign(native), GTK_ALIGN_CENTER)
+            XCTAssertEqual(gtk_widget_get_valign(native), GTK_ALIGN_START)
+        }
+    }
+
+    func testCenterVerticallyLeavesHorizontalAlignmentUnchanged() {
+        MainActor.assumeIsolated {
+            let view = GTKView()
+            let native = gtkLayoutNativeWidget(view)
+            gtk_widget_set_halign(native, GTK_ALIGN_END)
+            gtk_widget_set_valign(native, GTK_ALIGN_START)
+
+            GTKLayout.centerVertically(view)
+
+            XCTAssertEqual(gtk_widget_get_halign(native), GTK_ALIGN_END)
+            XCTAssertEqual(gtk_widget_get_valign(native), GTK_ALIGN_CENTER)
+        }
+    }
+
+    func testOneAxisCenteringPreservesNativeWidgetAndHierarchy() {
+        MainActor.assumeIsolated {
+            let box = GTKBox()
+            let child = GTKView()
+            let boxPointer = box.withNativeWidget { $0 }
+            let childPointer = child.withNativeWidget { $0 }
+            box.append(child)
+
+            GTKLayout.centerHorizontally(child)
+            XCTAssertEqual(child.withNativeWidget { $0 }, childPointer)
+            XCTAssertTrue(box.children.first === child)
+            XCTAssertEqual(gtk_widget_get_parent(gtkLayoutNativeWidget(child)), gtkLayoutNativeWidget(box))
+
+            GTKLayout.centerVertically(child)
+            XCTAssertEqual(box.withNativeWidget { $0 }, boxPointer)
+            XCTAssertEqual(child.withNativeWidget { $0 }, childPointer)
+            XCTAssertEqual(box.children.count, 1)
+            XCTAssertTrue(box.children.first === child)
+            XCTAssertEqual(gtk_widget_get_parent(gtkLayoutNativeWidget(child)), gtkLayoutNativeWidget(box))
+        }
+    }
+
     func testLayoutPreservesSameNativePointerIdentity() {
         MainActor.assumeIsolated {
             let view = GTKView()

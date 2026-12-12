@@ -30,6 +30,16 @@ public enum GTKLayout {
         GTKNativeCalls.setHalign(handle, align: .center)
         GTKNativeCalls.setValign(handle, align: .center)
     }
+
+    public static func centerHorizontally(_ view: GTKView) {
+        let handle = GTKBorrowedWidgetHandle(view)
+        GTKNativeCalls.setHalign(handle, align: .center)
+    }
+
+    public static func centerVertically(_ view: GTKView) {
+        let handle = GTKBorrowedWidgetHandle(view)
+        GTKNativeCalls.setValign(handle, align: .center)
+    }
 }
 
 #endif
