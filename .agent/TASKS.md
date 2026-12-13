@@ -10,10 +10,10 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
-Release snapshot: `3.0.0-alpha.18`.
+Release snapshot: `3.0.0-alpha.19`.
 Previous established published boundary:
-- annotated `3.0.0-alpha.17`;
-- target `38fa9fff2d094234da8df16cb218b5835f50df25`.
+- annotated `3.0.0-alpha.18`;
+- target `4a8efa7e722de725a387af51e8bf03f450687672`.
 Actual publication identity is established by the remote annotated tag.
 
 ## GTKBox lifecycle foundation
@@ -242,13 +242,33 @@ No declarative Ultra WindowTabGroup implementation or new release claim follows 
 - [x] Land the exact nine-path implementation candidate locally in `main` as `265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**.
 - [x] Prepare the `3.0.0-alpha.18` release documentation snapshot from the accepted implementation/evidence.
 - [x] Pass the final `3.0.0-alpha.18` release-snapshot audit.
-- [ ] Create/push/publish annotated `3.0.0-alpha.18` only after a separate explicit maintainer publication approval.
-- [ ] Requalify canonical Ultra against the exact published `3.0.0-alpha.18` pin before canonical Ultra commits.
+- [x] Create/push/publish annotated `3.0.0-alpha.18` after explicit maintainer publication approval; remote tag resolves to `4a8efa7e722de725a387af51e8bf03f450687672`.
+- [x] Requalify and land canonical Ultra against exact published `3.0.0-alpha.18`; canonical pin commit is `6a7907690dce7e7e2e29b2f80d0eb2b9c4d91a25`.
 
 Accepted GTKList implementation commit:
 `265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**.
 
-Previous published release boundary:
-`38fa9fff2d094234da8df16cb218b5835f50df25` — `📖 Prepare GTK notebook foundation release`, tagged `3.0.0-alpha.17`.
+Published release boundary for this foundation:
+`4a8efa7e722de725a387af51e8bf03f450687672` — `📖 Prepare GTKListScrollView release`, tagged `3.0.0-alpha.18`.
 
 No product-level Ultra `UList` release claim follows from this native foundation alone.
+## GTKLayout one-axis alignment foundation
+
+- [x] Add public `GTKLayout.centerHorizontally(_:)` and `GTKLayout.centerVertically(_:)` over the existing authoritative widget/native-call path.
+- [x] Preserve `GTKLayout.center(_:)` source/behavior compatibility and keep each one-axis helper from mutating the opposite alignment axis.
+- [x] Preserve widget identity, hierarchy, ownership/refcount, runtime-generation, and signal-lifetime behavior.
+- [x] Validate focused native alignment semantics: 11 focused tests passed on Ubuntu Swift 6.3.3 / GTK 4.14.5 / live Wayland.
+- [x] Validate the full UltraGTK suite: 291 passed, 4 established skips, 0 failures.
+- [x] Land the exact implementation locally as `d053778727b3c7d1932dc272697e6d42bbefb591` — **🪚 Add one-axis GTK alignment**.
+- [x] Validate downstream Ultra portable stack alignment locally against that sibling commit: 7 focused alignment tests, 13 affected stack regressions, full GTK-trait suite 415 executed / 2 established skips / 0 failures; downstream `Package.swift` restored to `isLocalDevelopment = false`.
+- [x] Prepare the `3.0.0-alpha.19` release documentation snapshot from the accepted implementation/evidence.
+- [ ] Create/push/publish annotated `3.0.0-alpha.19` only after a separate explicit maintainer publication approval.
+- [ ] Requalify downstream Ultra against the exact published `3.0.0-alpha.19` pin before committing/integrating the GTK stack-alignment lowering.
+
+Accepted one-axis alignment implementation commit:
+`d053778727b3c7d1932dc272697e6d42bbefb591` — **🪚 Add one-axis GTK alignment**.
+
+Previous published release boundary:
+`4a8efa7e722de725a387af51e8bf03f450687672` — `📖 Prepare GTKListScrollView release`, tagged `3.0.0-alpha.18`.
+
+UltraGTK owns only the native one-axis primitive. Portable `UStackAlignment` and stack cross-axis semantics remain owned by Ultra.

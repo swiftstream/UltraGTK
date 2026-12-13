@@ -164,34 +164,49 @@ The accepted local implementation is `3d98314d42c33dcb7cc371a43d6364127e11a2e8`.
 - UltraGTK does not own State, collection deltas/snapshots, dynamic section FIFO policy, declarative `UList`, or product-level navigation semantics.
 
 The accepted local implementation is `265ee182780a6049826c3c7ce8c9a4f44937ff92` — **🪚 Add native `GTKListScrollView` virtualization**. Publication and downstream exact-pin qualification remain separate gates.
+## GTK one-axis layout alignment foundation
+
+The accepted one-axis alignment helpers expose the smallest native surface needed by higher-level stack/layout code without moving product semantics into UltraGTK.
+
+- `GTKLayout.centerHorizontally(_:)` maps only the authoritative widget's native `halign` to GTK `CENTER`;
+- `GTKLayout.centerVertically(_:)` maps only the authoritative widget's native `valign` to GTK `CENTER`;
+- the opposite axis remains unchanged by each one-axis helper;
+- the existing `GTKLayout.center(_:)` API and its two-axis behavior remain unchanged;
+- the helpers reuse the existing borrowed widget handle and generated native calls rather than exposing `GTKNativeCalls` or creating another wrapper/state layer;
+- no widget identity, parent/child hierarchy, ownership, refcount, runtime-generation, or signal-lifetime behavior changes.
+
+The accepted local implementation is `d053778727b3c7d1932dc272697e6d42bbefb591` — **🪚 Add one-axis GTK alignment**.
+
+Native validation used Swift 6.3.3 on Ubuntu 24.04.5 ARM64 with GTK 4.14.5 and the logged-in Wayland session: 11 focused layout tests passed; the full UltraGTK suite passed 291 tests with four established skips and zero failures. Downstream Ultra separately validated its portable stack `.alignment(.center)` lowering against this local commit, but canonical exact-pin integration remains blocked until publication.
+
 ## Release identity
 
-RELEASE_SNAPSHOT=`3.0.0-alpha.18`
-PREVIOUS_RELEASE=`3.0.0-alpha.17`
-PREVIOUS_RELEASE_TARGET=`38fa9fff2d094234da8df16cb218b5835f50df25`
-ACCEPTED_LOCAL_FOUNDATION=`265ee182780a6049826c3c7ce8c9a4f44937ff92`
+RELEASE_SNAPSHOT=`3.0.0-alpha.19`
+PREVIOUS_RELEASE=`3.0.0-alpha.18`
+PREVIOUS_RELEASE_TARGET=`4a8efa7e722de725a387af51e8bf03f450687672`
+ACCEPTED_LOCAL_FOUNDATION=`d053778727b3c7d1932dc272697e6d42bbefb591`
 
-This prepared release snapshot adds the accepted GTK native-list virtualization foundation on top of the established published `3.0.0-alpha.17` notebook boundary. The future annotated `3.0.0-alpha.18` tag and its remote target will establish publication identity only after a separate explicit maintainer publication gate; a README or local implementation commit alone is not publication evidence. Downstream Ultra must separately qualify the exact published dependency.
+The established published `3.0.0-alpha.18` boundary contains the accepted GTK native-list virtualization foundation and is the exact dependency currently consumed by canonical Ultra. This prepared `3.0.0-alpha.19` snapshot adds only the accepted one-axis GTK layout-alignment helpers above that published boundary.
+
+The future annotated `3.0.0-alpha.19` tag and its remote target will establish publication identity only after a separate explicit maintainer publication gate. A README, local implementation commit, or local release-preparation commit alone is not publication evidence. Downstream Ultra must separately resolve and qualify the exact published `3.0.0-alpha.19` dependency before its GTK stack-alignment lowering can be canonically committed.
 
 ## Validation boundary
 
-For the accepted GTKList native-virtualization candidate:
+For the accepted one-axis GTK layout-alignment candidate:
 
-- canonical implementation commit: `265ee182780a6049826c3c7ce8c9a4f44937ff92`;
-- canonical GTK/Qt UI toolchain: Swift 6.3.3;
+- canonical implementation commit: `d053778727b3c7d1932dc272697e6d42bbefb591`;
+- previous published tag: annotated `3.0.0-alpha.18` -> `4a8efa7e722de725a387af51e8bf03f450687672`;
+- canonical GTK toolchain: Swift 6.3.3;
 - Ubuntu 24.04.5 ARM64 / GTK 4.14.5 / logged-in Wayland;
-- UltraGTK full Wayland suite: 288 passed, 4 skipped, 0 failures;
-- downstream Ultra GTK Wayland matrix: 65/65;
-- downstream Ultra Qt Wayland regression matrix: 21/21;
-- ordinary Qt BodyBuilder `ForEach` remains an expected compile-time rejection;
-- UltraTUI/no-trait dependency-isolation gates remain closed as expected;
-- macOS Xcode 26.6 / Swift 6.3.3: 5/5 applicable Apple shared-ForEach/snapshot rows passed; UIKit-only UC03 is N/A on macOS;
-- UList-focused GTK qualification reported no GTK warnings or criticals;
-- fresh independent Luna source/diff handoff audit: zero blocking findings;
-- independent PRIMARY full source/base-to-final diff review: CLEAN, zero blocking findings.
+- focused UltraGTK layout tests: 11 passed;
+- full UltraGTK suite: 291 passed, 4 skipped, 0 failures;
+- `git diff --check`: clean before the implementation commit;
+- downstream Ultra local sibling qualification: 7 GTK stack-alignment tests, 13 affected stack regressions, and 415-test GTK-trait suite with 2 established skips and 0 failures;
+- downstream Ultra `Package.swift` was restored byte-for-byte to `isLocalDevelopment = false` after that local qualification;
+- no published `3.0.0-alpha.19` identity or canonical Ultra alpha.19 pin is claimed yet.
 
-The secure-text foundation was published in `3.0.0-alpha.15`; the GtkSwitch foundation is included in the established `3.0.0-alpha.16` boundary. The notebook foundation is included in the published `3.0.0-alpha.17` boundary. The accepted GTKList virtualization foundation is prepared for `3.0.0-alpha.18` but is not published by this documentation change.
+The secure-text foundation was published in `3.0.0-alpha.15`; GtkSwitch is included in `3.0.0-alpha.16`; the notebook foundation is included in `3.0.0-alpha.17`; and the GTKList virtualization foundation is included in the published `3.0.0-alpha.18` boundary. The one-axis layout-alignment helpers are prepared for `3.0.0-alpha.19` but are not published by this documentation change.
 
-No product-level Ultra `UList` release claim follows from this native foundation alone.
+UltraGTK provides only the native one-axis primitive. Portable `UStackAlignment`, stack orientation/cross-axis semantics, State policy, and product-level stack behavior remain owned by Ultra.
 
 Commit, tag, remote, push, and publication actions remain governed by explicit release gates.
