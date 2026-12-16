@@ -18,11 +18,11 @@ application
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
-## Native graphics canvas (development branch)
+## Native graphics canvas
 
 `GTKGraphicsCanvas` is a narrow native substrate for Ultra's `UGraphicsView`, not a second application-facing graphics framework. One custom GtkWidget owns native natural measurement, allocation, map/unmap and scale facts. Its snapshot vfunc appends one retained immutable GskRenderNode; native GTK owns presentation. The Ultra SPI attachment lease uses the existing runtime owner and native frame clock, parks when not needed, protects reentrant replacement with exact registration identity and retires before runtime shutdown. The canvas does not own CALayer, animation evaluation, shared RenderSession or BodyBuilder, and UltraGTK has no dependency on UltraGraphics.
 
-The graphics-specific minimum capability is GTK 4.10 with the required native mask symbol; unsupported graphics construction fails explicitly without raising the general UltraGTK minimum. Actual local qualification used Swift 6.3.3 on ARM64 Ubuntu, GTK 4.14.5 and Wayland: final canvas 4/4 and downstream graphics view 9/9, sensitive F01–F03 regressions, ordinary public App.main with normal exit. Independent final audit CLEAN. This is locally accepted development source, not a new published version or a full GTK version/toolchain matrix. Applications should use Ultra's unified graphics API rather than the canvas SPI.
+The graphics-specific minimum capability is GTK 4.10 with the required native mask symbol; unsupported graphics construction fails explicitly without raising the general UltraGTK minimum. Actual local qualification used Swift 6.3.3 on ARM64 Ubuntu, GTK 4.14.5 and Wayland: final canvas 4/4 and downstream graphics view 9/9, sensitive F01–F03 regressions, ordinary public App.main with normal exit. Independent final audit CLEAN. This foundation is included in the prepared alpha.20 snapshot, not a full GTK version/toolchain matrix. Applications should use Ultra's unified graphics API rather than the canvas SPI.
 
 ## Native layout foundation
 
@@ -187,16 +187,14 @@ Native validation used Swift 6.3.3 on Ubuntu 24.04.5 ARM64 with GTK 4.14.5 and t
 
 ## Release identity
 
-RELEASE_SNAPSHOT=`3.0.0-alpha.19`
-PREVIOUS_RELEASE=`3.0.0-alpha.18`
-PREVIOUS_RELEASE_TARGET=`4a8efa7e722de725a387af51e8bf03f450687672`
-ACCEPTED_LOCAL_FOUNDATION=`d053778727b3c7d1932dc272697e6d42bbefb591`
+RELEASE_SNAPSHOT=`3.0.0-alpha.20`
+PREVIOUS_RELEASE=`3.0.0-alpha.19`
+PREVIOUS_RELEASE_TARGET=`62710c6537969025d67b31710bd3bb582be11668`
+ACCEPTED_LOCAL_FOUNDATION=`5de45e5b261ae5526162b4871f4ddce3e7cea019`
 
-The established published `3.0.0-alpha.18` boundary contains the accepted GTK native-list virtualization foundation and is the exact dependency currently consumed by canonical Ultra. This prepared `3.0.0-alpha.19` snapshot adds only the accepted one-axis GTK layout-alignment helpers above that published boundary.
+The published alpha.19 contains the one-axis GTK alignment foundation. This prepared alpha.20 adds the accepted native graphics canvas and runtime attachment lease. The actual annotated remote tag establishes publication identity; downstream Ultra must separately qualify the exact alpha.20 dependency before canonical integration. Canonical Ultra consumes alpha.19 at preparation time.
 
-The future annotated `3.0.0-alpha.19` tag and its remote target will establish publication identity only after a separate explicit maintainer publication gate. A README, local implementation commit, or local release-preparation commit alone is not publication evidence. Downstream Ultra must separately resolve and qualify the exact published `3.0.0-alpha.19` dependency before its GTK stack-alignment lowering can be canonically committed.
-
-## Validation boundary
+## Historical alignment validation boundary (alpha.19)
 
 For the accepted one-axis GTK layout-alignment candidate:
 
@@ -209,9 +207,9 @@ For the accepted one-axis GTK layout-alignment candidate:
 - `git diff --check`: clean before the implementation commit;
 - downstream Ultra local sibling qualification: 7 GTK stack-alignment tests, 13 affected stack regressions, and 415-test GTK-trait suite with 2 established skips and 0 failures;
 - downstream Ultra `Package.swift` was restored byte-for-byte to `isLocalDevelopment = false` after that local qualification;
-- no published `3.0.0-alpha.19` identity or canonical Ultra alpha.19 pin is claimed yet.
+- the subsequent published alpha.19 tag targets `62710c6537969025d67b31710bd3bb582be11668`; the earlier local-only qualification statements describe the alignment preparation phase.
 
-The secure-text foundation was published in `3.0.0-alpha.15`; GtkSwitch is included in `3.0.0-alpha.16`; the notebook foundation is included in `3.0.0-alpha.17`; and the GTKList virtualization foundation is included in the published `3.0.0-alpha.18` boundary. The one-axis layout-alignment helpers are prepared for `3.0.0-alpha.19` but are not published by this documentation change.
+The secure-text foundation was published in `3.0.0-alpha.15`; GtkSwitch is included in `3.0.0-alpha.16`; the notebook foundation is included in `3.0.0-alpha.17`; GTKList virtualization in alpha.18 and one-axis layout alignment in alpha.19.
 
 UltraGTK provides only the native one-axis primitive. Portable `UStackAlignment`, stack orientation/cross-axis semantics, State policy, and product-level stack behavior remain owned by Ultra.
 

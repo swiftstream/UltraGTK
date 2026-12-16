@@ -20,12 +20,13 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Complete actual Swift 6.3.3 / ARM64 / GTK 4.14.5 Wayland qualification: final canvas 4/4, downstream graphics view 9/9, F01–F03 RED/GREEN and ordinary public App.main exit 0.
 - [x] Complete independent final Sol implementation audit CLEAN, A–E PASS, F01–F03 CLOSED.
 - [x] Integrate exact eight-file foundation candidate into local main as `5de45e5b261ae5526162b4871f4ddce3e7cea019` — `🎨 Add native GTK graphics canvas`.
-- [ ] Obtain explicit publication authority and publish a real successor release.
+- [x] Obtain explicit maintainer publication authority for annotated `3.0.0-alpha.20` and main push.
+- [ ] Confirm publication through the actual remote tag and target (external receipt).
 - [ ] Complete downstream Ultra exact remote-pin delivery qualification and canonical integration.
 
 The accepted predecessor broad Ultra and shared suites are not new final-byte full-suite runs. No new runtime matrix for GTK 4.10–4.13 or other toolchains is claimed. The original alignment release information below remains historical until a new authorized release is published.
 
-Release snapshot: `3.0.0-alpha.19`.
+Release snapshot: `3.0.0-alpha.20` (prepared; remote tag authoritative).
 Previous established published boundary:
 - annotated `3.0.0-alpha.18`;
 - target `4a8efa7e722de725a387af51e8bf03f450687672`.
