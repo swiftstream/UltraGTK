@@ -18,6 +18,12 @@ application
 
 The generated M2 bindings and frozen provenance provide the selected GTK4 native foundation. `Tools/GTKGenerator` is maintainer tooling, not ordinary consumer API.
 
+## Native graphics canvas (development branch)
+
+`GTKGraphicsCanvas` is a narrow native substrate for Ultra's `UGraphicsView`, not a second application-facing graphics framework. One custom GtkWidget owns native natural measurement, allocation, map/unmap and scale facts. Its snapshot vfunc appends one retained immutable GskRenderNode; native GTK owns presentation. The Ultra SPI attachment lease uses the existing runtime owner and native frame clock, parks when not needed, protects reentrant replacement with exact registration identity and retires before runtime shutdown. The canvas does not own CALayer, animation evaluation, shared RenderSession or BodyBuilder, and UltraGTK has no dependency on UltraGraphics.
+
+The graphics-specific minimum capability is GTK 4.10 with the required native mask symbol; unsupported graphics construction fails explicitly without raising the general UltraGTK minimum. Actual local qualification used Swift 6.3.3 on ARM64 Ubuntu, GTK 4.14.5 and Wayland: final canvas 4/4 and downstream graphics view 9/9, sensitive F01–F03 regressions, ordinary public App.main with normal exit. Independent final audit CLEAN. This is locally accepted development source, not a new published version or a full GTK version/toolchain matrix. Applications should use Ultra's unified graphics API rather than the canvas SPI.
+
 ## Native layout foundation
 
 `GTKConstraint` and `GTKFreeView` provide the native GTK / `GtkConstraintLayout` foundation used by Ultra.

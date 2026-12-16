@@ -10,6 +10,21 @@ UltraGTK is the GTK-native foundation consumed by Ultra. This ledger records loc
 - [x] Provide GTKConstraint + GTKFreeView as the native GtkConstraintLayout/free-content foundation.
 - [x] Preserve dependency direction: Ultra consumes UltraGTK; UltraGTK does not depend on Ultra.
 
+## GTK graphics canvas foundation
+
+- [x] Add one native GtkWidget canvas with truthful native measurement, map/unmap, allocation and scale facts.
+- [x] Retain one immutable native GskRenderNode; preserve exact replacement/clear and callback lifetime ownership.
+- [x] Integrate the runtime-owned graphics attachment lease and native frame clock, including reentrant registration identity, parking and shutdown retirement.
+- [x] Guard the graphics-specific GTK 4.10 mask capability without raising the unrelated foundation minimum.
+- [x] Keep UltraGraphics, CALayer, RenderSession, rendering policy and public UGraphicsView above UltraGTK.
+- [x] Complete actual Swift 6.3.3 / ARM64 / GTK 4.14.5 Wayland qualification: final canvas 4/4, downstream graphics view 9/9, F01–F03 RED/GREEN and ordinary public App.main exit 0.
+- [x] Complete independent final Sol implementation audit CLEAN, A–E PASS, F01–F03 CLOSED.
+- [x] Integrate exact eight-file foundation candidate into local main as `5de45e5b261ae5526162b4871f4ddce3e7cea019` — `🎨 Add native GTK graphics canvas`.
+- [ ] Obtain explicit publication authority and publish a real successor release.
+- [ ] Complete downstream Ultra exact remote-pin delivery qualification and canonical integration.
+
+The accepted predecessor broad Ultra and shared suites are not new final-byte full-suite runs. No new runtime matrix for GTK 4.10–4.13 or other toolchains is claimed. The original alignment release information below remains historical until a new authorized release is published.
+
 Release snapshot: `3.0.0-alpha.19`.
 Previous established published boundary:
 - annotated `3.0.0-alpha.18`;
