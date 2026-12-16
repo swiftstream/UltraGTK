@@ -167,6 +167,7 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
     private var ownedOperations: [ObjectIdentifier: GTKOwnedOperation] = [:]
     private var ownedNativeIdles: [UUID: GTKNativeIdle] = [:]
     private var ownedNavigationFrameTransactions: [UUID: GTKNavigationFrameTransaction] = [:]
+    private var ownedGraphicsAttachments: [UUID: GTKGraphicsAttachmentLease] = [:]
 
     package init(bridge: GTKMainLoopBridgeControlling) {
         self.bridge = bridge
@@ -233,6 +234,12 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         return ownedNavigationFrameTransactions.count
     }
 
+    package var _activeGraphicsAttachmentCountForTesting: Int {
+        ownedOperationLock.lock()
+        defer { ownedOperationLock.unlock() }
+        return ownedGraphicsAttachments.count
+    }
+
     package func shutdown() {
         stateLock.lock()
         guard lifecycle != .shuttingDown, lifecycle != .shutdown else {
@@ -251,6 +258,16 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         let nativeIdles = takeOwnedNativeIdlesForShutdown()
         for idle in nativeIdles {
             idle.cancel()
+        }
+        let graphicsAttachments = takeOwnedGraphicsAttachmentsForShutdown()
+        if !graphicsAttachments.isEmpty {
+            precondition(
+                bridge.isProcessEntryThread(),
+                "GTK graphics attachments must shut down on the GTK process-entry thread"
+            )
+            MainActor.assumeIsolated {
+                graphicsAttachments.forEach { $0._runtimeShutdown() }
+            }
         }
         let frameTransactions = takeOwnedNavigationFrameTransactionsForShutdown()
         if !frameTransactions.isEmpty {
@@ -495,6 +512,36 @@ public final class GTKMainActorRuntime: @unchecked Sendable {
         ownedNavigationFrameTransactions.removeAll(keepingCapacity: false)
         ownedOperationLock.unlock()
         return transactions
+    }
+
+    package func registerGraphicsAttachment(_ attachment: GTKGraphicsAttachmentLease) -> Bool {
+        stateLock.lock()
+        guard lifecycle == .active else {
+            stateLock.unlock()
+            return false
+        }
+        ownedOperationLock.lock()
+        let accepted = generation.isActive
+        if accepted {
+            ownedGraphicsAttachments[attachment.identifier] = attachment
+        }
+        ownedOperationLock.unlock()
+        stateLock.unlock()
+        return accepted
+    }
+
+    package func retireGraphicsAttachment(_ identifier: UUID) {
+        ownedOperationLock.lock()
+        ownedGraphicsAttachments.removeValue(forKey: identifier)
+        ownedOperationLock.unlock()
+    }
+
+    private func takeOwnedGraphicsAttachmentsForShutdown() -> [GTKGraphicsAttachmentLease] {
+        ownedOperationLock.lock()
+        let attachments = Array(ownedGraphicsAttachments.values)
+        ownedGraphicsAttachments.removeAll(keepingCapacity: false)
+        ownedOperationLock.unlock()
+        return attachments
     }
 }
 
